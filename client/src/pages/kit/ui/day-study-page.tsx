@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
 import { formatTimeOfDay } from '@/shared/lib/time';
-import { Badge, Button, IconButton, Page, SegmentedControl } from '@/shared/ui';
+import { Badge, Button, HourRuler, IconButton, Page, SegmentedControl } from '@/shared/ui';
 
 import { SAMPLE_CHANNELS, SAMPLE_NOW } from '../model/sample-day';
 
@@ -15,10 +15,6 @@ const SCALES = [
   { value: 72, label: 'Normal' },
   { value: 120, label: 'Detailed' },
 ];
-
-// Two octaves make a day: noon starts the same pattern of long and short keys as midnight.
-const SHORT_KEYS: ReadonlySet<number> = new Set([1, 3, 6, 8, 10]);
-const HOURS = Array.from({ length: 24 }, (_, hour) => ({ hour, short: SHORT_KEYS.has(hour % 12) }));
 
 /** Static study of the 24-hour grid; stage D4 builds the real one from it. */
 export function DayStudyPage(): ReactNode {
@@ -69,18 +65,7 @@ export function DayStudyPage(): ReactNode {
             </header>
           );
         })}
-        <ol className={styles.ruler} aria-label="Hours, UTC">
-          {HOURS.map(({ hour, short }) => (
-            <li
-              key={hour}
-              className={styles.hour}
-              data-short={short || undefined}
-              data-played={(hour + 1) * 60 <= SAMPLE_NOW || undefined}
-            >
-              {formatTimeOfDay(hour * 60)}
-            </li>
-          ))}
-        </ol>
+        <HourRuler className={styles.ruler} playedUntil={SAMPLE_NOW} />
         {SAMPLE_CHANNELS.map((channel) => (
           <ol key={channel.number} className={styles.column} aria-label={channel.name}>
             {channel.blocks.map((block) => (

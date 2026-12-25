@@ -1,0 +1,17 @@
+.date {
+  width: 20rem;
+  max-width: 100%;
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-3);
+  max-width: var(--width-text);
+}
+
+/* The key stands level with the field, under its label. */
+.submit {
+  margin-top: var(--space-6);
+}

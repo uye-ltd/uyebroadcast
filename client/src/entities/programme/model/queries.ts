@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
 
-import type { ProgrammeFilter } from './programme';
+import type { Programme, ProgrammeFilter, ProgrammePage } from './programme';
 import type { ProgrammeRepository } from './repository';
 
 /** Query keys of programmes. */
@@ -19,6 +19,21 @@ export const programmeQueries = {
       initialPageParam: null as string | null,
       getNextPageParam: (page) => page.nextCursor,
       placeholderData: keepPreviousData,
+    }),
+  /** Every programme, archived ones too, for choosing and naming them. */
+  all: (repository: ProgrammeRepository) =>
+    queryOptions({
+      queryKey: [...programmeKeys.lists(), 'all'],
+      queryFn: async () => {
+        const items: Programme[] = [];
+        let cursor: string | null = null;
+        do {
+          const page: ProgrammePage = await repository.list({ q: '', archived: null }, cursor);
+          items.push(...page.items);
+          cursor = page.nextCursor;
+        } while (cursor !== null);
+        return items;
+      },
     }),
   detail: (repository: ProgrammeRepository, id: string) =>
     queryOptions({

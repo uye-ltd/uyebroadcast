@@ -56,7 +56,8 @@ All from `@/shared/ui`.
 | `Checkbox`, `Switch`                                | Part of a form; a setting that works at once                                               |
 | `SegmentedControl`                                  | Two to five short choices as a bank of latched keys                                        |
 | `ColorPicker`                                       | Swatches of the palette                                                                    |
-| `Dialog`, `ConfirmDialog`                           | A short form; a question before something irreversible                                     |
+| `Dialog`, `ConfirmDialog`                           | A short form, or with `side` a panel; a question before something irreversible             |
+| `HourRuler`, `DayColumn`, `DaySlot`                 | The piano keys, a day as a list in time order, a part of it or a hatched gap (`--hour`)    |
 | `Popover`, `Menu`, `Tooltip`                        | Details beside an element; actions without a key of their own; a hint that repeats or adds |
 | `useToast`                                          | "Published" after "Publish"; `danger` for failures without a place of their own            |
 | `Tabs`                                              | Views of one object                                                                        |
@@ -79,6 +80,10 @@ All from `@/shared/ui`.
 - Do not add a colour, a shadow, or a size to a component: add a token here first, or do without.
 - Do not use a programme colour for a state, or a state colour for a programme.
 - Do not set times in local time. Everything is UTC; the rail shows the editor's own time.
+
+## The week of rules
+
+Seven days against the hour keys, 48px (compact) or 96px (detailed) per hour; under 48rem one day at a time. A window is a block whose colour is split by the shares of its programmes. Empty time is hatched, listed above the week as keys that fill it, and counted in the day header.
 
 ## The 24-hour grid
 

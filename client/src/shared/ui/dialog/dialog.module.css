@@ -33,6 +33,19 @@
   width: min(24rem, calc(100vw - 2rem));
 }
 
+/* A panel at the side leaves the rest in sight. */
+.popup[data-size='side'] {
+  top: 0;
+  right: 0;
+  left: auto;
+  width: min(30rem, 100vw);
+  height: 100dvh;
+  max-height: none;
+  padding: var(--space-6) var(--space-4);
+  border-width: 0 0 0 1px;
+  translate: none;
+}
+
 .popup[data-starting-style],
 .popup[data-ending-style] {
   opacity: 0;
@@ -67,4 +80,9 @@
   flex-wrap: wrap;
   justify-content: end;
   gap: var(--space-3);
+}
+
+.popup[data-size='side'] .body {
+  flex: 1;
+  align-content: start;
 }

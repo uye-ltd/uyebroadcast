@@ -1,0 +1,16 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: stretch;
+}
+
+.color {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

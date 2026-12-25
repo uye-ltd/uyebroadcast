@@ -3,9 +3,11 @@ import { http, HttpResponse } from 'msw';
 import type { Me } from '@/shared/api';
 
 import { catalogueHandlers } from './catalogue-handlers';
+import { channelHandlers } from './channel-handlers';
 import { episodeHandlers } from './episode-handlers';
 import { problem } from './problem';
 import { programmeHandlers } from './programme-handlers';
+import { rulesHandlers } from './rules-handlers';
 import { seed, uuid } from './schedule-store';
 
 const EDITOR: Me = { username: 'editor', roles: ['editor'] };
@@ -40,5 +42,7 @@ export function createHandlers(baseUrl = '') {
     ...catalogueHandlers(api),
     ...programmeHandlers(api, store),
     ...episodeHandlers(api, store),
+    ...channelHandlers(api, store),
+    ...rulesHandlers(api, store),
   ];
 }

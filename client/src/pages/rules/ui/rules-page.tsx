@@ -1,15 +1,43 @@
+import { Link, useBlocker } from '@tanstack/react-router';
+import { useRef } from 'react';
 import type { ReactNode } from 'react';
 
-import { EmptyState, Page } from '@/shared/ui';
+import { LeaveGuard } from '@/shared/ui';
+import { WeekRules } from '@/widgets/week-rules';
+import type { RulesSelection } from '@/widgets/week-rules';
 
 /** What each channel plays through the week and on special dates. */
-export function RulesPage(): ReactNode {
+export function RulesPage({
+  selection,
+  onSelect,
+}: {
+  readonly selection: RulesSelection;
+  readonly onSelect: (selection: RulesSelection) => void;
+}): ReactNode {
+  const unsaved = useRef<(() => void) | null>(null);
+  const blocker = useBlocker({
+    shouldBlockFn: () => unsaved.current !== null,
+    enableBeforeUnload: () => unsaved.current !== null,
+    withResolver: true,
+  });
   return (
-    <Page title="Rules">
-      <EmptyState title="No rules to show">
-        Rules say which programmes may air in each window of the week, and how likely each of them
-        is. A special date replaces the whole day.
-      </EmptyState>
-    </Page>
+    <>
+      <WeekRules
+        selection={selection}
+        onSelect={onSelect}
+        scheduleLink={<Link to="/">Open Schedule</Link>}
+        onUnsaved={(discard) => {
+          unsaved.current = discard;
+        }}
+      />
+      <LeaveGuard
+        open={blocker.status === 'blocked'}
+        onStay={() => blocker.reset?.()}
+        onLeave={() => {
+          unsaved.current?.();
+          blocker.proceed?.();
+        }}
+      />
+    </>
   );
 }

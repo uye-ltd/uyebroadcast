@@ -2,6 +2,8 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
 import { createHttpCatalogueRepository } from '@/entities/catalogue';
 import type { CatalogueRepository } from '@/entities/catalogue';
+import { createHttpChannelRepository } from '@/entities/channel';
+import type { ChannelRepository } from '@/entities/channel';
 import { createHttpCoverRepository } from '@/entities/cover';
 import type { CoverRepository } from '@/entities/cover';
 import { createHttpEpisodeRepository } from '@/entities/episode';
@@ -10,6 +12,8 @@ import { createHttpAudioSource } from '@/entities/playback';
 import type { AudioSource } from '@/entities/playback';
 import { createHttpProgrammeRepository } from '@/entities/programme';
 import type { ProgrammeRepository } from '@/entities/programme';
+import { createHttpRulesRepository } from '@/entities/rule';
+import type { RulesRepository } from '@/entities/rule';
 import { createHttpSessionRepository, sessionQueries } from '@/entities/session';
 import type { SessionRepository } from '@/entities/session';
 import { createApiClient, isApiError, isTransientError } from '@/shared/api';
@@ -26,6 +30,8 @@ export interface AppDependencies {
   readonly catalogueRepository: CatalogueRepository;
   readonly coverRepository: CoverRepository;
   readonly audioSource: AudioSource;
+  readonly channelRepository: ChannelRepository;
+  readonly rulesRepository: RulesRepository;
 }
 
 /** Creates a query client that logs failed queries and mutations. */
@@ -78,5 +84,7 @@ export function createDependencies(config: AppConfig, logger: Logger): AppDepend
     catalogueRepository: createHttpCatalogueRepository(apiClient),
     coverRepository: createHttpCoverRepository(apiClient, config.apiBaseUrl),
     audioSource: createHttpAudioSource(config.apiBaseUrl),
+    channelRepository: createHttpChannelRepository(apiClient),
+    rulesRepository: createHttpRulesRepository(apiClient),
   };
 }

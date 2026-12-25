@@ -24,6 +24,11 @@ export const episodeQueries = {
       queryKey: episodeKeys.detail(id),
       queryFn: () => repository.get(id),
     }),
+  hasReady: (repository: EpisodeRepository, programmeId: string) =>
+    queryOptions({
+      queryKey: [...episodeKeys.lists(), programmeId, 'has-ready'],
+      queryFn: () => repository.hasReady(programmeId),
+    }),
   usage: (repository: EpisodeRepository, id: string) =>
     queryOptions({
       queryKey: episodeKeys.usage(id),

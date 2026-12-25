@@ -8,6 +8,7 @@ export { ConfirmDialog } from './confirm-dialog';
 export { ConflictNotice } from './conflict-notice';
 export { CoverImage } from './cover-image';
 export { DataTable, type DataTableColumn } from './data-table';
+export { DayColumn, DaySlot, HourRuler } from './day-grid';
 export { Dialog } from './dialog';
 export { DurationMeter } from './duration-meter';
 export { EmptyState } from './empty-state';

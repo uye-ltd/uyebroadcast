@@ -66,8 +66,10 @@ export function episodeHandlers(api: string, store: Store) {
     http.get(`${api}/episodes`, ({ request }) => {
       const url = new URL(request.url);
       const programme = url.searchParams.get('programme_id');
+      const status = url.searchParams.get('status');
       const items = [...store.episodes.values()]
         .filter((episode) => programme === null || episode.programme_id === programme)
+        .filter((episode) => status === null || episode.status === status)
         .toSorted((a, b) => b.number - a.number)
         .map((episode) => summaryOut(store, episode));
       return HttpResponse.json(page(items, url));

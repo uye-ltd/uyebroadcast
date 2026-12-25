@@ -1,0 +1,180 @@
+.grid {
+  --head: 4.25rem;
+  --ruler: 3.5rem;
+
+  display: grid;
+  grid-template-columns: var(--ruler) repeat(var(--columns), minmax(0, 1fr));
+  column-gap: var(--space-2);
+}
+
+.grid[data-single] {
+  grid-template-columns: var(--ruler) minmax(0, 24rem);
+}
+
+.rulerColumn {
+  min-width: 0;
+}
+
+.corner,
+.head {
+  position: sticky;
+  z-index: var(--z-sticky-side);
+  top: var(--size-bar);
+  height: var(--head);
+  background-color: var(--color-bg);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: var(--size-control-sm) auto;
+  align-content: start;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border-strong);
+  margin-bottom: var(--space-2);
+}
+
+.corner {
+  margin-bottom: var(--space-2);
+}
+
+.name {
+  font-size: var(--font-size-lg);
+}
+
+/* The full name is what is read out; the short one is what fits. */
+.full {
+  position: absolute;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  width: 1px;
+  height: 1px;
+}
+
+.state {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
+
+/* In a narrow column the words of the state take a second line. */
+.state span {
+  white-space: normal;
+}
+
+.block,
+.fill {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.block {
+  background-color: transparent;
+}
+
+.split {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: var(--space-hair);
+}
+
+.part {
+  flex: var(--weight) 1 0;
+  border-left: 5px solid var(--stripe);
+  background-color: var(--fill);
+}
+
+.text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--space-0) var(--space-1) 0 var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
+
+.block[data-detail='bar'] .text {
+  display: none;
+}
+
+.block[data-detail='line'] .text {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: 0;
+  white-space: nowrap;
+}
+
+.time {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  gap: var(--space-1);
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-display);
+}
+
+.mark {
+  display: flex;
+  color: var(--color-warning);
+}
+
+.line {
+  flex: none;
+  overflow: hidden;
+  font-weight: var(--weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weight {
+  font-weight: var(--weight-regular);
+}
+
+.fill {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  text-align: center;
+}
+
+.block:hover,
+.fill:hover {
+  outline: 1px solid var(--color-hover);
+}
+
+.plate {
+  padding: var(--space-0) var(--space-1);
+  background-color: var(--color-bg);
+  font-size: var(--font-size-sm);
+}
+
+@media (width < 48rem) {
+  .grid,
+  .grid[data-single] {
+    grid-template-columns: var(--ruler) minmax(0, 1fr);
+  }
+
+  .day:not([data-selected]) {
+    display: none;
+  }
+
+  .corner,
+  .head {
+    top: 0;
+  }
+}

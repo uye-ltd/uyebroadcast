@@ -20,6 +20,22 @@ Entities define repository ports; HTTP adapters implement them over the client g
 
 `PlayButton` starts a track within the list it is given, so next and previous follow that list.
 
+## Channels and rules
+
+| Slice                          | Holds                                                                |
+| ------------------------------ | -------------------------------------------------------------------- |
+| `entities/channel`             | Channels and what restarts the stream                                |
+| `entities/rule`                | Rules of days and channels, and `planWindow`/`planRepeat`            |
+| `features/edit-channel`        | The panel of a channel; archiving and ordering                       |
+| `features/edit-window`         | The panel of a window, saved day by day with a report of what failed |
+| `features/copy-day`            | Copy of a weekday to others (one request)                            |
+| `features/manage-special-date` | Creating and deleting special dates                                  |
+| `widgets/channel-list`         | The channels screen                                                  |
+| `widgets/week-rules`           | The rules screen                                                     |
+| `shared/lib/time`              | `gapsOf`, `spansOverlap`, `formatSpan`, `formatMinutes`              |
+
+The API saves one day per request, so a change of several days is a series of requests: the panel says which days were refused and repeating it is safe. The selected channel, view and date are in the address of `/rules`.
+
 ### Saving
 
 Forms of programmes and episodes are saved on request (the Save key, Ctrl+S, or Cmd+S), never on their own, so that a ready episode can be rearranged without passing through draft.

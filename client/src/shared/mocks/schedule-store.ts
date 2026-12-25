@@ -1,4 +1,4 @@
-import type { EpisodeOut, ProgrammeOut, TrackOut } from '@/shared/api';
+import type { ChannelOut, EpisodeOut, ProgrammeOut, TrackOut, WindowIo } from '@/shared/api';
 
 import { TRACK_LIST } from './catalogue-data';
 
@@ -17,11 +17,19 @@ export interface StoredEpisode {
   readonly tracks: readonly TrackOut[];
 }
 
+export interface StoredDay {
+  readonly version: number;
+  readonly windows: readonly WindowIo[];
+}
+
 /** What the mock server remembers until the page is reloaded. */
 export interface Store {
   readonly programmes: Map<string, StoredProgramme>;
   readonly episodes: Map<string, StoredEpisode>;
   readonly covers: Map<string, Blob>;
+  readonly channels: Map<number, ChannelOut>;
+  /** Rules by `<channel>:<weekday or date>`. */
+  readonly days: Map<string, StoredDay>;
 }
 
 export const uuid = (): string => crypto.randomUUID();
@@ -138,11 +146,42 @@ const fixed = (n: number): string => `00000000-0000-4000-8000-${String(n).padSta
 const WALK = fixed(1);
 const MORNING = fixed(2);
 
+const channel = (id: number, title: string, color: ChannelOut['color']): ChannelOut => ({
+  id,
+  title,
+  slug: title.toLowerCase(),
+  color,
+  crossfade_seconds: 0,
+  crossfade: false,
+  tags: [],
+  sort_order: id,
+  version: 1,
+  archived_at: null,
+});
+
+const window = (start: number, end: number, programmeId: string): WindowIo => ({
+  start_minute: start,
+  end_minute: end,
+  options: [{ programme_id: programmeId, weight: 100, pick: 'random', rest_days: 0 }],
+});
+
 /** A station with a few programmes: a long one with a long episode, a ready one, an archived one. */
 export function seed(): Store {
   const known = TRACK_LIST.filter((track) => track.duration_ms !== null);
   return {
     covers: new Map(),
+    channels: new Map(
+      [channel(1, 'Traumprinz', 'blue'), channel(2, 'Yurets', 'red')].map((item) => [
+        item.id,
+        item,
+      ]),
+    ),
+    days: new Map(
+      [0, 1, 2, 3, 4, 5, 6].map((weekday) => [
+        `1:${String(weekday)}`,
+        { version: 1, windows: [window(0, 150, WALK), window(360, 420, MORNING)] },
+      ]),
+    ),
     programmes: new Map(
       [
         programme(WALK, {

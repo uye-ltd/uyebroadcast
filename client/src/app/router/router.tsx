@@ -79,7 +79,36 @@ const rulesRoute = createRoute({
   getParentRoute: () => editorRoute,
   path: '/rules',
   head: title('Rules'),
-  component: lazyRouteComponent(() => import('@/pages/rules'), 'RulesPage'),
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { channel?: number; view?: 'dates'; date?: string } => ({
+    ...(typeof search['channel'] === 'number' ? { channel: search['channel'] } : {}),
+    ...(search['view'] === 'dates' ? { view: 'dates' as const } : {}),
+    ...(typeof search['date'] === 'string' ? { date: search['date'] } : {}),
+  }),
+  component: lazyRouteComponent(async () => {
+    const { RulesPage } = await import('@/pages/rules');
+    return {
+      Route: () => {
+        const navigate = rulesRoute.useNavigate();
+        return (
+          <RulesPage
+            selection={rulesRoute.useSearch()}
+            onSelect={({ channel, view, date }) => {
+              void navigate({
+                search: {
+                  ...(channel === undefined ? {} : { channel }),
+                  ...(view === undefined ? {} : { view }),
+                  ...(date === undefined ? {} : { date }),
+                },
+                replace: true,
+              });
+            }}
+          />
+        );
+      },
+    };
+  }, 'Route'),
 });
 
 const channelsRoute = createRoute({

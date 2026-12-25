@@ -2,10 +2,12 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
 import { CatalogueRepositoryProvider } from '@/entities/catalogue';
+import { ChannelRepositoryProvider } from '@/entities/channel';
 import { CoverRepositoryProvider } from '@/entities/cover';
 import { EpisodeRepositoryProvider } from '@/entities/episode';
 import { AudioSourceProvider, PlaybackProvider } from '@/entities/playback';
 import { ProgrammeRepositoryProvider } from '@/entities/programme';
+import { RulesRepositoryProvider } from '@/entities/rule';
 import { SessionRepositoryProvider } from '@/entities/session';
 import { LoggerProvider } from '@/shared/lib/logger';
 import { UiProvider } from '@/shared/ui';
@@ -25,7 +27,13 @@ function RepositoryProviders({
         <EpisodeRepositoryProvider value={dependencies.episodeRepository}>
           <CatalogueRepositoryProvider value={dependencies.catalogueRepository}>
             <CoverRepositoryProvider value={dependencies.coverRepository}>
-              <AudioSourceProvider value={dependencies.audioSource}>{children}</AudioSourceProvider>
+              <AudioSourceProvider value={dependencies.audioSource}>
+                <ChannelRepositoryProvider value={dependencies.channelRepository}>
+                  <RulesRepositoryProvider value={dependencies.rulesRepository}>
+                    {children}
+                  </RulesRepositoryProvider>
+                </ChannelRepositoryProvider>
+              </AudioSourceProvider>
             </CoverRepositoryProvider>
           </CatalogueRepositoryProvider>
         </EpisodeRepositoryProvider>

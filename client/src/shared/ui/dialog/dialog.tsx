@@ -14,6 +14,8 @@ export interface DialogProps {
   readonly children?: ReactNode;
   /** Keys at the bottom, the main one last. */
   readonly actions?: ReactNode;
+  /** A panel at the side, for a longer form beside what it changes. */
+  readonly side?: boolean | undefined;
 }
 
 /** Modal window for a short form. It is controlled, so the opener keeps its state. */
@@ -24,12 +26,13 @@ export function Dialog({
   description,
   children,
   actions,
+  side = false,
 }: DialogProps): ReactNode {
   return (
     <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className={styles.backdrop} />
-        <BaseDialog.Popup className={styles.popup}>
+        <BaseDialog.Popup className={styles.popup} data-size={side ? 'side' : undefined}>
           <div className={styles.header}>
             <BaseDialog.Title className={styles.title}>{title}</BaseDialog.Title>
             <BaseDialog.Close

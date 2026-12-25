@@ -50,6 +50,13 @@ export function createHttpEpisodeRepository(client: ApiClient): EpisodeRepositor
       });
       return { items: data.items.map(toSummary), nextCursor: data.next_cursor };
     },
+    hasReady: async (programmeId) => {
+      const { data } = await episodesList({
+        ...options,
+        query: { programme_id: programmeId, status: 'ready', limit: 1 },
+      });
+      return data.items.length > 0;
+    },
     get: async (id) => {
       const { data } = await episodesGet({ ...options, ...path(id) });
       return toEpisode(data);
