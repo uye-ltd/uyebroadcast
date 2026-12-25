@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 
+import { AiredRepositoryProvider } from '@/entities/aired';
 import { CatalogueRepositoryProvider } from '@/entities/catalogue';
 import { ChannelRepositoryProvider } from '@/entities/channel';
 import { CoverRepositoryProvider } from '@/entities/cover';
@@ -32,7 +33,9 @@ function RepositoryProviders({
                 <ChannelRepositoryProvider value={dependencies.channelRepository}>
                   <RulesRepositoryProvider value={dependencies.rulesRepository}>
                     <DayRepositoryProvider value={dependencies.dayRepository}>
-                      {children}
+                      <AiredRepositoryProvider value={dependencies.airedRepository}>
+                        {children}
+                      </AiredRepositoryProvider>
                     </DayRepositoryProvider>
                   </RulesRepositoryProvider>
                 </ChannelRepositoryProvider>

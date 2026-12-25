@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
 
 import type { Me } from '@/shared/api';
 
+import { airedHandlers } from './aired-handlers';
 import { catalogueHandlers } from './catalogue-handlers';
 import { channelHandlers } from './channel-handlers';
 import { seedPlans } from './day-data';
@@ -48,5 +49,6 @@ export function createHandlers(baseUrl = '') {
     ...channelHandlers(api, store),
     ...rulesHandlers(api, store),
     ...dayHandlers(api, store),
+    ...airedHandlers(api, store),
   ];
 }

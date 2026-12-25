@@ -1,4 +1,5 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useLocation } from '@tanstack/react-router';
+import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 
 import { APP_NAME } from '@/shared/config';
@@ -18,6 +19,20 @@ const SECTIONS = [
   { to: '/log', label: 'Log' },
 ] as const;
 
+/** On a narrow screen the keys scroll sideways: brings the one of the open section into view. */
+function useOpenSectionInView() {
+  const nav = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const key = nav.current?.querySelector('[aria-current="page"]');
+    if (nav.current && key) {
+      const [box, item] = [nav.current.getBoundingClientRect(), key.getBoundingClientRect()];
+      nav.current.scrollLeft += item.left + item.width / 2 - box.left - box.width / 2;
+    }
+  }, [pathname]);
+  return nav;
+}
+
 /** Application frame: the rail with the clock, the sections, and the account, and the page beside it. */
 export function AppShell({
   username,
@@ -26,6 +41,7 @@ export function AppShell({
   readonly username: string;
   readonly children: ReactNode;
 }): ReactNode {
+  const nav = useOpenSectionInView();
   return (
     <div className={styles.shell}>
       <a href="#content" className={styles.skip}>
@@ -36,7 +52,7 @@ export function AppShell({
           {APP_NAME}
         </Link>
         <StationClock />
-        <nav aria-label="Main" className={styles.nav}>
+        <nav ref={nav} aria-label="Main" className={styles.nav}>
           {SECTIONS.map(({ to, label }) => (
             <Link
               key={to}

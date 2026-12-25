@@ -1,0 +1,146 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-4);
+  max-width: 80rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.channel {
+  min-width: 12rem;
+}
+
+.date {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.heading {
+  font-size: var(--font-size-lg);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border-strong);
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 9rem) minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--space-0) var(--space-4);
+  min-height: var(--size-row);
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row:hover {
+  background-color: var(--color-surface);
+}
+
+.time {
+  font-family: var(--font-display);
+}
+
+.on {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track,
+.source {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.track {
+  display: grid;
+}
+
+.title {
+  font-weight: var(--weight-strong);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* Links in every row: underlined, but in the colour of the text, so that the list stays calm. */
+.row a {
+  color: var(--color-text);
+  text-decoration-color: var(--color-text-muted);
+  text-underline-offset: 0.2em;
+}
+
+.row a:hover {
+  color: var(--color-hover);
+  text-decoration-color: currentcolor;
+}
+
+/* A stripe of noise where an airing would have the name of its programme. */
+.row[data-rotation] .source {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.row[data-rotation] .source::before {
+  content: '';
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-4);
+  background: var(--color-noise);
+}
+
+.rotation {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+@media (width < 48rem) {
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .channel {
+    grid-column: 1 / -1;
+  }
+
+  .row {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .time {
+    grid-row: span 3;
+  }
+
+  .on {
+    grid-column: 2;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .track {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .source {
+    grid-column: 2;
+  }
+}

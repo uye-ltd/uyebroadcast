@@ -33,6 +33,8 @@ export interface ScheduleSelection {
   readonly date?: string | undefined;
   /** The channel shown on a narrow screen. */
   readonly channel?: number | undefined;
+  /** An airing to open the panel of, for a link from elsewhere. */
+  readonly airing?: string | undefined;
 }
 
 export interface DayScheduleProps {
@@ -271,9 +273,43 @@ function Notices({
   );
 }
 
-/** The panel that is open, the last change, and what the keys of the grid do. */
-function useActions({ date, programmes, nowMs }: ScheduleState, channels: readonly ChannelDay[]) {
+/** The airing that the address points at. */
+function linkedTarget(
+  date: string,
+  channels: readonly ChannelDay[],
+  airingId: string | undefined,
+): Target | null {
+  for (const { channel, day } of channels) {
+    const airing = day?.airings.find(({ id }) => id === airingId);
+    if (airing !== undefined) {
+      return { type: 'airing', channelId: channel.id, date, airing };
+    }
+  }
+  return null;
+}
+
+/** The panel that is open: one opened on the screen, or the one of the address until it is closed. */
+function useTarget(date: string, channels: readonly ChannelDay[], airingId: string | undefined) {
   const [target, setTarget] = useState<Target | null>(null);
+  const [dismissed, setDismissed] = useState<string>();
+  const linked = airingId === dismissed ? null : linkedTarget(date, channels, airingId);
+  return {
+    target: target ?? linked,
+    setTarget,
+    close: () => {
+      setTarget(null);
+      setDismissed(airingId);
+    },
+  };
+}
+
+/** The panel that is open, the last change, and what the keys of the grid do. */
+function useActions(
+  { date, programmes, nowMs }: ScheduleState,
+  channels: readonly ChannelDay[],
+  linked: string | undefined,
+) {
+  const { target, setTarget, close } = useTarget(date, channels, linked);
   const [last, setLast] = useState<LastEdit | null>(null);
   const swap = useEditDay();
   const actions: ColumnActions = {
@@ -297,7 +333,7 @@ function useActions({ date, programmes, nowMs }: ScheduleState, channels: readon
       swap.mutate({ day, edit: { type: 'swap', airingId, withId } }, { onSuccess });
     },
   };
-  return { actions, target, setTarget, last, setLast, swapError: swap.error };
+  return { actions, target, close, last, setLast, swapError: swap.error };
 }
 
 function Loaded({
@@ -316,7 +352,11 @@ function Loaded({
 }): ReactNode {
   const { today, date, programmes, nowMs } = state;
   const [scale, setScale] = useState(NORMAL_SCALE);
-  const { actions, target, setTarget, last, setLast, swapError } = useActions(state, channels);
+  const { actions, target, close, last, setLast, swapError } = useActions(
+    state,
+    channels,
+    selection.airing,
+  );
   const minute = minuteAt(date, nowMs);
   return (
     <div className={styles.root}>
@@ -364,9 +404,7 @@ function Loaded({
           last={last}
           renderEpisodeLink={renderEpisodeLink}
           onLast={setLast}
-          onClose={() => {
-            setTarget(null);
-          }}
+          onClose={close}
           onUnsaved={onUnsaved}
         />
       )}

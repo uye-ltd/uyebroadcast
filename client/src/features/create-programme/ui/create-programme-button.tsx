@@ -1,13 +1,14 @@
+import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { START_MODE_HINTS } from '@/entities/programme';
+import { programmeQueries, START_MODE_HINTS, useProgrammeRepository } from '@/entities/programme';
 import type { StartMode } from '@/entities/programme';
 import { getErrorMessage } from '@/shared/api';
-import { COLOR_PALETTE } from '@/shared/lib/color';
 import { Button, ColorPicker, Dialog, NumberField, SegmentedControl, TextField } from '@/shared/ui';
 
 import { newProgrammeSchema } from '../model/new-programme';
+import { nextColor } from '../model/next-color';
 import { useCreateProgramme } from '../model/use-create-programme';
 
 import styles from './create-programme-button.module.css';
@@ -28,9 +29,12 @@ function NewProgrammeForm({
 }): ReactNode {
   const [title, setTitle] = useState('');
   const [durationMinutes, setDurationMinutes] = useState<number | null>(60);
-  const [color, setColor] = useState<string>(COLOR_PALETTE[0].value);
+  const [chosenColor, setChosenColor] = useState<string | null>(null);
   const [startMode, setStartMode] = useState<StartMode>('soft');
   const [submitted, setSubmitted] = useState(false);
+  const programmes = useQuery(programmeQueries.all(useProgrammeRepository()));
+  const color =
+    chosenColor ?? nextColor(programmes.data?.map((programme) => programme.color) ?? []);
   const create = useCreateProgramme(onCreated);
   const parsed = newProgrammeSchema.safeParse({ title, durationMinutes });
   const errorOf = (field: string): string | undefined =>
@@ -73,7 +77,7 @@ function NewProgrammeForm({
         onValueChange={setDurationMinutes}
         error={errorOf('durationMinutes')}
       />
-      <ColorPicker label="Colour" value={color} onValueChange={setColor} />
+      <ColorPicker label="Colour" value={color} onValueChange={setChosenColor} />
       <div className={styles.start}>
         <SegmentedControl
           label="Start"

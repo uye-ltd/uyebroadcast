@@ -27,6 +27,8 @@ export interface AiringViewProps {
   readonly locked: boolean;
   readonly pending: boolean;
   readonly episodeLink: ReactNode;
+  /** What was on air, beside the plan; nothing before the airing begins. */
+  readonly aired: ReactNode;
   readonly onSlot: (slot: Slot) => void;
   readonly onSwap: (withId: string) => void;
   readonly onRefresh: () => void;
@@ -197,6 +199,7 @@ export function AiringView(props: AiringViewProps): ReactNode {
       <div className={styles.content}>
         {notices}
         <Body {...props} />
+        {props.aired}
         <Tracks {...props} />
       </div>
       <Deletion

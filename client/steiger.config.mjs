@@ -8,8 +8,7 @@ export default defineConfig([
     ignores: ['**/generated/**', '**/*.d.css.ts'],
   },
   {
-    // The application has one screen so far, so most slices have one consumer.
-    // Re-enable once the application has real features.
+    // Most widgets and features serve one screen, which the rule would report.
     rules: { 'fsd/insignificant-slice': 'off' },
   },
 ]);

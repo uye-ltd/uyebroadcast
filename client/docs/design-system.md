@@ -52,6 +52,7 @@ All from `@/shared/ui`.
 | `ButtonLink`                                        | A key that opens an address of the server, not a route                                                                          |
 | `IconButton`, `Icon`                                | A single icon with a name and a tooltip. Add icons to `icon.tsx`: 16px, 2px square strokes                                      |
 | `TextField`, `TextArea`, `NumberField`, `TimeField` | Label, hint, and error included. `TimeField` works in minutes from midnight, up to `24:00`                                      |
+| `DateField`                                         | A UTC date, typed part by part; reports whole dates only                                                                        |
 | `Select`, `Combobox`                                | A short list; suggestions searched by the caller (`onSearch`, `loading`)                                                        |
 | `Checkbox`, `Switch`                                | Part of a form; a setting that works at once                                                                                    |
 | `SegmentedControl`                                  | Two to five short choices as a bank of latched keys                                                                             |
@@ -86,6 +87,10 @@ All from `@/shared/ui`.
 ## The week of rules
 
 Seven days against the hour keys, 48px (compact) or 96px (detailed) per hour; under 48rem one day at a time. A window is a block whose colour is split by the shares of its programmes; the text runs over the split, and a swatch before each name tells whose ground is whose. Empty time is hatched, listed above the week as keys that fill it, and counted in the day header.
+
+## Archive and log
+
+In the calendar of the archive each channel is a mark: a solid bar (complete), the red hatching of a hole (incomplete), a dashed outline (not built). Under 64rem the names give way to the order of the marks, said above the calendar. In the log a play outside the schedule has a stripe of white noise and the words "Radio rotation".
 
 ## The 24-hour grid
 

@@ -9,6 +9,7 @@ export { ConflictNotice } from './conflict-notice';
 export { CoverImage } from './cover-image';
 export { DataTable, type DataTableColumn } from './data-table';
 export { DayBlock, DayColumn, DaySlot, HourRuler } from './day-grid';
+export { DateField } from './date-field';
 export { Dialog, DialogPane } from './dialog';
 export { DurationMeter } from './duration-meter';
 export { EmptyState } from './empty-state';

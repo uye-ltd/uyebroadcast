@@ -1,4 +1,6 @@
-import { queryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
+
+import { addDays, addMonths, lastDayOf, monthOf } from '@/shared/lib/time';
 
 import type { DayRef } from './day';
 import type { DayRepository } from './repository';
@@ -29,6 +31,21 @@ export const dayQueries = {
       queryFn: () => repository.calendar(since, until),
       staleTime: 0,
     }),
+  /** The days that are over, a month to a page, the newest month first. */
+  past: (repository: DayRepository, today: string) => {
+    const yesterday = addDays(today, -1);
+    return infiniteQueryOptions({
+      queryKey: [...dayKeys.all, 'past', today] as const,
+      queryFn: async ({ pageParam: month }) => {
+        const last = lastDayOf(month);
+        const until = last < yesterday ? last : yesterday;
+        return { month, until, days: await repository.calendar(`${month}-01`, until) };
+      },
+      initialPageParam: monthOf(yesterday),
+      getNextPageParam: (page) => addMonths(page.month, -1),
+      staleTime: 5 * 60_000,
+    });
+  },
   /** The tracks of an airing at a version of its day. */
   airing: (repository: DayRepository, ref: DayRef, version: number, airingId: string) =>
     queryOptions({

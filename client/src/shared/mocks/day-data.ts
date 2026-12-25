@@ -57,6 +57,31 @@ const FULL: readonly Entry[] = [
   ['Club night', 27],
 ];
 
+/** How far the archive goes. */
+const HISTORY_DAYS = 75;
+
+/**
+ * Older days repeat yesterday, so that the archive has months to show: now and then one of them
+ * was not built, and the second channel is often incomplete.
+ */
+function seedHistory(store: Store): void {
+  const [full, holed] = [1, 2].map((id) => store.plans.get(`${String(id)}:${dateIn(-1)}`));
+  if (full === undefined || holed === undefined) {
+    return;
+  }
+  for (let back = 2; back <= HISTORY_DAYS; back += 1) {
+    const date = dateIn(-back);
+    if (back % 17 !== 0) {
+      const source = back % 11 === 0 ? holed : full;
+      store.plans.set(`1:${date}`, { ...source, channelId: 1, date });
+    }
+    if (back % 23 !== 0) {
+      const source = back % 6 === 0 ? holed : full;
+      store.plans.set(`2:${date}`, { ...source, channelId: 2, date });
+    }
+  }
+}
+
 /**
  * Days around the current one. Yesterday is over. Today is on the air on the first channel, and the
  * second one waits to be sent, since its hole has passed. Tomorrow the second channel has two holes
@@ -64,7 +89,7 @@ const FULL: readonly Entry[] = [
  */
 export function seedPlans(store: Store): void {
   plan(store, 1, dateIn(-1), FULL);
-  plan(store, 2, dateIn(-1), [
+  const holed = plan(store, 2, dateIn(-1), [
     ['Lost house', 6],
     ['no_episode', 180],
     ['Утренний эфир', 42],
@@ -72,6 +97,8 @@ export function seedPlans(store: Store): void {
     ['Residents', 5],
     ['uncovered', 720],
   ]);
+  // It had holes before they passed, so it never became ready.
+  store.plans.set(`2:${holed.date}`, { ...holed, ready: false, sentVersion: null });
   plan(store, 1, dateIn(0), FULL);
   const waiting = plan(store, 2, dateIn(0), [
     ['no_episode', 60],
@@ -102,4 +129,5 @@ export function seedPlans(store: Store): void {
     ['Lost house', 6],
     ['Crates', 14],
   ]);
+  seedHistory(store);
 }

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import {
   ColorPicker,
   Combobox,
+  DateField,
   NumberField,
   Select,
   TextArea,
@@ -32,6 +33,7 @@ const PICKS = [
 export function FieldSamples(): ReactNode {
   const [description, setDescription] = useState('');
   const [minutes, setMinutes] = useState<number | null>(60);
+  const [date, setDate] = useState('2026-12-25');
   const [start, setStart] = useState(21 * 60 + 30);
   const [pick, setPick] = useState('random');
   const [artist, setArtist] = useState<Suggestion | null>(null);
@@ -51,6 +53,7 @@ export function FieldSamples(): ReactNode {
           value={minutes}
           onValueChange={setMinutes}
         />
+        <DateField label="Date" value={date} onValueChange={setDate} />
         <TimeField label="Starts at, UTC" value={start} onValueChange={setStart} />
         <Select label="Episode" options={PICKS} value={pick} onValueChange={setPick} />
         <Combobox

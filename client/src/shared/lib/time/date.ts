@@ -33,5 +33,28 @@ export const formatDate = (date: string): string => LONG.format(midnightOf(date)
 export const formatShortDate = (date: string): string =>
   SHORT.format(midnightOf(date)).replace(',', '');
 
+/** The month of a date as `YYYY-MM`. */
+export const monthOf = (date: string): string => date.slice(0, 7);
+
+export function addMonths(month: string, months: number): string {
+  const moved = new Date(midnightOf(`${month}-01`));
+  moved.setUTCMonth(moved.getUTCMonth() + months);
+  return monthOf(moved.toISOString());
+}
+
+export const lastDayOf = (month: string): string => addDays(`${addMonths(month, 1)}-01`, -1);
+
+/** 0 is Monday. */
+export const weekdayOf = (date: string): number => (new Date(midnightOf(date)).getUTCDay() + 6) % 7;
+
+const MONTH = new Intl.DateTimeFormat('en-GB', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** `December 2026`. */
+export const formatMonth = (month: string): string => MONTH.format(midnightOf(`${month}-01`));
+
 /** Today in UTC. */
 export const useToday = (): string => dateOf(useNow());

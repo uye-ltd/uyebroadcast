@@ -13,6 +13,7 @@ import { ConfirmDialog, Dialog, ErrorState, Notice } from '@/shared/ui';
 
 import { airsAt, WARNINGS } from '../model/words';
 
+import { AiredTracks } from './aired-tracks';
 import { AiringView } from './airing-view';
 import type { AiringViewProps } from './airing-view';
 import { ReplaceView } from './replace-view';
@@ -271,6 +272,15 @@ function MainView({
       airing={airing}
       detail={detail.data}
       minute={props.minute}
+      aired={
+        <AiredTracks
+          channelId={props.target.channelId}
+          date={props.target.date}
+          airing={airing}
+          phase={state.phase}
+          detail={detail.data}
+        />
+      }
       readOnly={!state.editable}
       failed={detail.isError}
       tracksError={<TracksError detail={detail} gone={state.gone} />}

@@ -44,22 +44,26 @@ const scheduleRoute = createRoute({
   getParentRoute: () => editorRoute,
   path: '/',
   head: title('Schedule'),
-  validateSearch: (search: Record<string, unknown>): { date?: string; channel?: number } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { date?: string; channel?: number; airing?: string } => ({
     ...(typeof search['date'] === 'string' && isDate(search['date'])
       ? { date: search['date'] }
       : {}),
     ...(typeof search['channel'] === 'number' ? { channel: search['channel'] } : {}),
+    ...(typeof search['airing'] === 'string' ? { airing: search['airing'] } : {}),
   }),
   component: function Route() {
     const navigate = scheduleRoute.useNavigate();
     return (
       <SchedulePage
         selection={scheduleRoute.useSearch()}
-        onSelect={({ date, channel }) => {
+        onSelect={({ date, channel, airing }) => {
           void navigate({
             search: {
               ...(date === undefined ? {} : { date }),
               ...(channel === undefined ? {} : { channel }),
+              ...(airing === undefined ? {} : { airing }),
             },
           });
         }}
@@ -151,7 +155,43 @@ const logRoute = createRoute({
   getParentRoute: () => editorRoute,
   path: '/log',
   head: title('Log'),
-  component: lazyRouteComponent(() => import('@/pages/log'), 'LogPage'),
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { channel?: number; since?: string; until?: string; track?: string } => ({
+    ...(typeof search['channel'] === 'number' ? { channel: search['channel'] } : {}),
+    ...(typeof search['since'] === 'string' && isDate(search['since'])
+      ? { since: search['since'] }
+      : {}),
+    ...(typeof search['until'] === 'string' && isDate(search['until'])
+      ? { until: search['until'] }
+      : {}),
+    ...(typeof search['track'] === 'string' ? { track: search['track'] } : {}),
+  }),
+  component: lazyRouteComponent(async () => {
+    const { LogPage } = await import('@/pages/log');
+    return {
+      Route: () => {
+        const navigate = logRoute.useNavigate();
+        const { channel, since, until, track } = logRoute.useSearch();
+        return (
+          <LogPage
+            filters={{ channelId: channel, since, until, trackKey: track }}
+            onFilters={(next) => {
+              void navigate({
+                search: {
+                  ...(next.channelId === undefined ? {} : { channel: next.channelId }),
+                  ...(next.since === undefined ? {} : { since: next.since }),
+                  ...(next.until === undefined ? {} : { until: next.until }),
+                  ...(next.trackKey === undefined ? {} : { track: next.trackKey }),
+                },
+                replace: true,
+              });
+            }}
+          />
+        );
+      },
+    };
+  }, 'Route'),
 });
 
 // Component samples; the condition also keeps their chunk out of production builds.

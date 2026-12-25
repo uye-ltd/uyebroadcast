@@ -64,6 +64,19 @@ A 401 from any query or mutation reads the session again, which brings up the si
 
 Track covers come from `i.scdn.co` and `f4.bcbits.com`, the only outside hosts in `img-src` of the CSP. `CoverImage` sends them no referrer.
 
+## Past days and the log
+
+| Slice                      | Holds                                                             |
+| -------------------------- | ----------------------------------------------------------------- |
+| `entities/aired`           | What went on air, as the radio reported it, and its repository    |
+| `widgets/archive-calendar` | The days that are over by months, with the state of every channel |
+| `widgets/aired-log`        | The log with its filters                                          |
+
+- **Archive.** One request of `/days` per month, newest first. The API does not say where the days begin, so earlier months load by themselves only while the last one had days; after an empty one a key asks for the next. A past day opens on the Schedule screen.
+- **Log.** `/log?channel=1&since=…&until=…&track=…`, cursor pages of `/aired`. A play without an airing is the rotation of the radio.
+- **Airing link.** `/?date=…&channel=…&airing=…` opens the panel of the airing. The date is the UTC date of the play: the log does not say which day an airing belongs to.
+- **On air in the panel.** For an airing that has begun. `/aired` cannot be asked for one airing, so the plays of the date are read back to its start and filtered; plays after midnight of its date are not shown.
+
 ## Session
 
 The gateway owns the login and the session cookie. The `session` entity reads `GET /api/v1/me`:

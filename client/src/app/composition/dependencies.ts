@@ -1,5 +1,7 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
+import { createHttpAiredRepository } from '@/entities/aired';
+import type { AiredRepository } from '@/entities/aired';
 import { createHttpCatalogueRepository } from '@/entities/catalogue';
 import type { CatalogueRepository } from '@/entities/catalogue';
 import { createHttpChannelRepository } from '@/entities/channel';
@@ -35,6 +37,7 @@ export interface AppDependencies {
   readonly channelRepository: ChannelRepository;
   readonly rulesRepository: RulesRepository;
   readonly dayRepository: DayRepository;
+  readonly airedRepository: AiredRepository;
 }
 
 /** Creates a query client that logs failed queries and mutations. */
@@ -90,5 +93,6 @@ export function createDependencies(config: AppConfig, logger: Logger): AppDepend
     channelRepository: createHttpChannelRepository(apiClient),
     rulesRepository: createHttpRulesRepository(apiClient),
     dayRepository: createHttpDayRepository(apiClient),
+    airedRepository: createHttpAiredRepository(apiClient),
   };
 }
