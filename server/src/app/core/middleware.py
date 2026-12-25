@@ -1,5 +1,5 @@
 import time
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Final, final
 from uuid import UUID, uuid4
 
@@ -117,9 +117,16 @@ class HostMiddleware:
 class BodyLimitMiddleware:
     """Refuse request bodies above a limit before they are buffered or written to disk."""
 
-    def __init__(self, app: ASGIApp, *, limit: int) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        *,
+        limit: int,
+        path_limits: Mapping[str, int] | None = None,
+    ) -> None:
         self.app = app
         self.limit = limit
+        self.path_limits = path_limits or {}
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         """Check the declared length, and count the bytes of chunked bodies."""
@@ -127,8 +134,9 @@ class BodyLimitMiddleware:
             await self.app(scope, receive, send)
             return
 
+        limit = self.path_limits.get(scope["path"], self.limit)
         declared = Headers(scope=scope).get("content-length", "")
-        if declared.isdigit() and int(declared) > self.limit:
+        if declared.isdigit() and int(declared) > limit:
             await problem_response(413, instance=scope["path"])(scope, receive, send)
             return
 
@@ -138,7 +146,7 @@ class BodyLimitMiddleware:
             nonlocal received
             message = await receive()
             received += len(message.get("body", b""))
-            if received > self.limit:
+            if received > limit:
                 raise HTTPException(413)
             return message
 

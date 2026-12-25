@@ -1,4 +1,5 @@
-from typing import ClassVar
+from collections.abc import Sequence
+from typing import Any, ClassVar, final
 
 
 class ServiceError(Exception):
@@ -6,6 +7,11 @@ class ServiceError(Exception):
 
     # Stable machine-readable identifier in the problem body.
     code: ClassVar[str | None] = None
+
+    @property
+    def errors(self) -> Sequence[dict[str, Any]] | None:
+        """Return the items of the problem that the client can act on."""
+        return None
 
 
 class NotFoundError(ServiceError):
@@ -34,3 +40,23 @@ class TooLargeError(ServiceError):
 
 class UnavailableError(ServiceError):
     """A service that the request depends on does not answer."""
+
+
+@final
+class StaleVersionError(ConflictError):
+    """The resource changed since the caller read it."""
+
+    code: ClassVar[str | None] = "stale_version"
+
+    def __init__(self) -> None:
+        super().__init__("Somebody else changed this; reload and try again")
+
+
+@final
+class ConcurrentChangeError(ConflictError):
+    """Another request got there first and the change no longer fits."""
+
+    code: ClassVar[str | None] = "concurrent_change"
+
+    def __init__(self) -> None:
+        super().__init__("The data changed meanwhile; reload and try again")

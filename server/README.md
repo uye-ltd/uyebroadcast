@@ -14,7 +14,8 @@ uv run poe serve    # http://127.0.0.1:8030
 uv run poe check
 ```
 
-The track catalogue and demo audio are optional: [docs/catalogue.md](docs/catalogue.md).
+The track catalogue and demo audio are optional: [docs/catalogue.md](docs/catalogue.md). Programmes,
+episodes, channels and rules: [docs/schedule.md](docs/schedule.md).
 
 Startup applies pending migrations. `/live`, `/ready` and `/metrics` need no login; `/api/v1` is
 open to editors only.

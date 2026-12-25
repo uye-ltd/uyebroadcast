@@ -1,6 +1,7 @@
 # Architecture and layer boundaries
 
-The service exposes `/live`, `/ready`, `/metrics`, the private `/api/v1` routes, and, only with a demo user, `/auth/`; it does not serve the client. Persistence is Postgres (`app/infra/db.py`, models in `app/infra/models.py`, Alembic revisions in `app/infra/migrations/`). The track catalogue of uyecat is read through a second, optional connection (`app/infra/catalogue.py`, [catalogue](catalogue.md)).
+The service exposes `/live`, `/ready`, `/metrics`, the private `/api/v1` routes, and, only with a demo user, `/auth/`; it does not serve the client. Persistence is Postgres (`app/infra/db.py`, models in `app/infra/models.py`, Alembic revisions in `app/infra/migrations/`). The track catalogue of uyecat is read through a second, optional connection (`app/infra/catalogue.py`, [catalogue](catalogue.md)). Programmes, episodes, channels and rules are described in
+[schedule](schedule.md).
 
 ## Layers
 
@@ -70,7 +71,7 @@ task = asyncio.create_task(worker(), context=contextvars.Context())
 
 ## Background work
 
-`open_container()` starts the daily scheduler (`app/infra/scheduler.py`). It runs the jobs at startup and then daily at `UYECAST_SCHEDULE__DAILY_AT` (UTC); no job is registered yet.
+`open_container()` starts the daily scheduler (`app/infra/scheduler.py`). It runs the jobs at startup and then daily at `UYECAST_SCHEDULE__DAILY_AT` (UTC): `clean_covers` deletes unused covers.
 
 ## Login
 

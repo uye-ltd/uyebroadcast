@@ -1,4 +1,4 @@
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from contextlib import AsyncExitStack, asynccontextmanager
 from importlib.metadata import version
 from typing import Annotated, Final, TypedDict
@@ -21,10 +21,14 @@ from app.container import AppContainer, open_container, refresh_metrics
 from app.core.logging import configure_logging
 from app.core.middleware import BodyLimitMiddleware, HostMiddleware, RequestMiddleware
 from app.core.telemetry import configure_tracing
+from app.services.covers import MAX_UPLOAD_BYTES
 
 DISTRIBUTION: Final[str] = "uyecast"
 
 MAX_BODY_BYTES: Final[int] = 1024 * 1024
+
+# An upload also carries the multipart framing.
+PATH_BODY_LIMITS: Final[Mapping[str, int]] = {"/api/v1/covers": MAX_UPLOAD_BYTES + 64 * 1024}
 
 
 class State(TypedDict):
@@ -76,7 +80,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=config.cors_allow_headers,
         expose_headers=["X-Request-ID"],
     )
-    application.add_middleware(BodyLimitMiddleware, limit=MAX_BODY_BYTES)
+    application.add_middleware(
+        BodyLimitMiddleware,
+        limit=MAX_BODY_BYTES,
+        path_limits=PATH_BODY_LIMITS,
+    )
     application.add_middleware(GZipMiddleware, minimum_size=1000)
     application.add_middleware(RequestMiddleware)
 

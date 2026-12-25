@@ -34,6 +34,8 @@ dependencies = [
     "psycopg[binary]>=3.3.6",
     "pyjwt[crypto]>=2.10.1",
     "httpx2>=2.13.1",
+    "pillow>=13.0.0",
+    "python-multipart>=0.0.37",
 ]
 
 [project.urls]
@@ -188,6 +190,7 @@ select = [
     "D103"
 ]
 "src/app/infra/migrations/**" = ["ERA"]
+"src/app/services/slugs.py" = ["RUF001"]
 # Banned-API ownership: only these places may use the APIs banned below.
 "src/app/config/**" = ["TID251"]
 "src/app/core/logging.py" = ["TID251"]
@@ -270,7 +273,13 @@ exhaustive = true
 name = "Service modules layers"
 type = "layers"
 containers = ["app.services"]
-layers = ["audio | catalogue | identity | unit_of_work", "errors"]
+layers = [
+    "episodes | rules",
+    "programmes",
+    "channels | covers",
+    "audio | catalogue | identity | slugs | timing | unit_of_work | windows",
+    "errors",
+]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
@@ -284,7 +293,7 @@ exhaustive = true
 name = "API dependency providers layers"
 type = "layers"
 containers = ["app.api.dependencies"]
-layers = ["catalogue | config | database | identity", "container"]
+layers = ["catalogue | config | database | identity | store", "container"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
@@ -298,14 +307,19 @@ exhaustive = true
 name = "Infrastructure modules layers"
 type = "layers"
 containers = ["app.infra"]
-layers = ["catalogue", "db | demo_audio | keycloak | scheduler", "models"]
+layers = [
+    "repositories",
+    "catalogue",
+    "db | demo_audio | images | keycloak | scheduler",
+    "models",
+]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
 name = "API v1 modules layers"
 type = "layers"
 containers = ["app.api.v1"]
-layers = ["audio | catalogue | me", "schemas"]
+layers = ["audio | catalogue | channels | covers | episodes | me | programmes", "schemas"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
@@ -392,8 +406,10 @@ openapi = "python -m app.openapi ../client/openapi/openapi.json"
 quick = ["lint", "lint-imports", "typecheck"]
 check = ["fmt-check", "lint", "lint-imports", "typecheck", "test"]
 
+# CVE-2026-137940 is in Pillow's ImageMath, which the server never calls (it decodes JPEG, PNG
+# and WebP only); no release fixes it yet. Drop the flag when one does.
 [tool.poe.tasks.audit]
 shell = """
 uv export --quiet --format requirements-txt --all-groups --locked --no-emit-project --no-hashes --output-file requirements-audit.txt
-uv run --locked --with pip-audit pip-audit --requirement requirements-audit.txt --no-deps
+uv run --locked --with pip-audit pip-audit --requirement requirements-audit.txt --no-deps --ignore-vuln CVE-2026-137940
 """

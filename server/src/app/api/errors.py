@@ -87,6 +87,7 @@ async def service_error(request: Request, exc: Exception) -> Response:
         status,
         detail=str(exc),
         code=exc.code,
+        errors=None if exc.errors is None else list(exc.errors),
         instance=request.url.path,
         headers={"WWW-Authenticate": "Bearer"} if status == HTTPStatus.UNAUTHORIZED else None,
     )

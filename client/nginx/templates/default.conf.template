@@ -47,6 +47,8 @@ server {
 
     # In production the gateway takes /auth/ and /api/ first; /auth/ here serves a local server.
     location ~ ^/(api|auth)/ {
+        # Cover uploads; the server enforces the exact limit.
+        client_max_body_size 11m;
         include /tmp/nginx/snippets/proxy-headers.conf;
         proxy_pass $api_upstream;
     }

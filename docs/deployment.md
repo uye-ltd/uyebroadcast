@@ -33,6 +33,8 @@ Database `uyecast` with two roles, provisioned by infra-postgres:
 | `uyecast_owner` | owns the database; runs the migrations at server start |
 | `uyecast_app` | runtime; row access to the tables of the owner |
 
+The migrations create the trusted extension `btree_gist`, which the owner of the database may do.
+
 The server also reads the schema `published` of the database `uyecat` as `uyecast_app`. PgBouncer
 must serve `uyecat` to that role, and the role must exist before uyecat's grant migration runs.
 
@@ -67,13 +69,13 @@ Set the uye-gate variables of the site together: an incomplete site stops uye-ga
 | `/live`, `/ready` | none, 404 | the client image proxies them for local use |
 | everything else | client | |
 
-Allow the VPN and the LAN only. Keep the original `Host` and overwrite the `X-Forwarded-*` headers. The client image sends the security headers ([client/nginx](../client/nginx/templates/snippets/security-headers.conf.template)); the edge adds HSTS and `X-Request-ID` and no CSP of its own.
+Allow the VPN and the LAN only. Allow request bodies of 11 MiB to `/api/v1/covers` (cover uploads). Keep the original `Host` and overwrite the `X-Forwarded-*` headers. The client image sends the security headers ([client/nginx](../client/nginx/templates/snippets/security-headers.conf.template)); the edge adds HSTS and `X-Request-ID` and no CSP of its own.
 
 `/metrics` is scraped over `telemetry-net` by the labels `uye.telemetry.scrape`, `uye.telemetry.port` (`8030`), and `uye.telemetry.job` of the server.
 
 ## Backup
 
-Back up the Postgres database `uyecast`.
+Back up the Postgres database `uyecast`; it also holds the cover images.
 
 ## Rollback
 

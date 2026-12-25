@@ -1,14 +1,18 @@
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import dataclass
+from functools import partial
 from typing import final
 
 from app.config import Settings
 from app.infra.catalogue import SqlCatalogue
 from app.infra.db import Database
 from app.infra.demo_audio import DemoAudio
+from app.infra.images import PillowImages
 from app.infra.keycloak import open_keycloak
-from app.infra.scheduler import Job, Scheduler
+from app.infra.repositories import SqlStore
+from app.infra.scheduler import Job, Scheduler, utc_now
+from app.services.covers import clean_covers
 from app.services.identity import IdentityVerifier
 
 
@@ -21,6 +25,7 @@ class AppContainer:
     database: Database
     catalogue: SqlCatalogue
     audio: DemoAudio
+    images: PillowImages
 
     # None without Keycloak: no access token is accepted.
     identities: IdentityVerifier | None
@@ -32,9 +37,14 @@ async def refresh_metrics(container: AppContainer) -> None:
     await container.catalogue.check()
 
 
-def jobs() -> list[Job]:
-    """Return the jobs of the daily run; none is registered yet."""
-    return []
+async def clean_unused_covers(database: Database) -> None:
+    """Delete the covers that nothing uses."""
+    await clean_covers(SqlStore(database.sessions), utc_now())
+
+
+def jobs(database: Database) -> list[Job]:
+    """Return the jobs of the daily run."""
+    return [Job("clean_covers", partial(clean_unused_covers, database))]
 
 
 @asynccontextmanager
@@ -54,7 +64,7 @@ async def open_container(settings: Settings) -> AsyncIterator[AppContainer]:
             identities = await stack.enter_async_context(open_keycloak(settings.keycloak))
 
         if settings.schedule.enabled:
-            scheduler = Scheduler(jobs(), daily_at=settings.schedule.daily_at)
+            scheduler = Scheduler(jobs(database), daily_at=settings.schedule.daily_at)
             stack.push_async_callback(scheduler.aclose)
             scheduler.start()
 
@@ -63,5 +73,6 @@ async def open_container(settings: Settings) -> AsyncIterator[AppContainer]:
             database=database,
             catalogue=catalogue,
             audio=DemoAudio(settings.demo_audio_dir),
+            images=PillowImages(),
             identities=identities,
         )
