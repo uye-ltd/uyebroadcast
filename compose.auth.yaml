@@ -20,7 +20,7 @@ services:
     networks: [auth, gate]
 
   gate-db:
-    image: postgres:18
+    image: postgres:19
     environment:
       POSTGRES_USER: uye_gate
       POSTGRES_DB: uye_gate

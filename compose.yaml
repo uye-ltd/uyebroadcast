@@ -22,7 +22,7 @@ x-hardening: &hardening
 
 services:
   postgres:
-    image: postgres:18
+    image: postgres:19
     ports:
       - "127.0.0.1:${UYECAST_POSTGRES_PORT:-5435}:5432"
     environment:
