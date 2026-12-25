@@ -1,0 +1,110 @@
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.content:focus-visible {
+  outline: none;
+}
+
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.headingText {
+  font-size: var(--font-size-lg);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.tracks {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+}
+
+.track {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.position,
+.duration {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: right;
+}
+
+/* The irreversible key stands apart from the others. */
+.delete {
+  margin-right: auto;
+}
+
+/* Under 1024px the two halves take turns; the keys choose which one is shown. */
+.split {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3) var(--space-6);
+  min-height: 0;
+}
+
+.switch {
+  padding-bottom: var(--travel-key);
+}
+
+.catalogue,
+.tracklist {
+  overflow-y: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-0) var(--space-2) var(--space-4) var(--space-0);
+}
+
+.tracklist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-3);
+}
+
+@media (width < 64rem) {
+  .split[data-pane='tracklist'] .catalogue,
+  .split[data-pane='catalogue'] .tracklist {
+    display: none;
+  }
+}
+
+@media (width >= 64rem) {
+  .switch {
+    display: none;
+  }
+
+  .split {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(20rem, 2fr) minmax(0, 3fr);
+  }
+}
+
+/* Takes the focus of a new view and no room. */
+.anchor {
+  position: absolute;
+}

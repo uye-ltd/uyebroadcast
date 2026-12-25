@@ -1,6 +1,7 @@
 import type { ChannelOut, EpisodeOut, ProgrammeOut, TrackOut, WindowIo } from '@/shared/api';
 
-import { TRACK_LIST } from './catalogue-data';
+import { TRACK_LIST, tracksFor } from './catalogue-data';
+import type { StoredPlan } from './day-engine';
 
 export type StoredProgramme = Omit<ProgrammeOut, 'next_episode_number'>;
 
@@ -30,6 +31,8 @@ export interface Store {
   readonly channels: Map<number, ChannelOut>;
   /** Rules by `<channel>:<weekday or date>`. */
   readonly days: Map<string, StoredDay>;
+  /** Built days by `<channel>:<date>`. */
+  readonly plans: Map<string, StoredPlan>;
 }
 
 export const uuid = (): string => crypto.randomUUID();
@@ -137,7 +140,7 @@ const episode = (
   cover_id: null,
   status: 'draft',
   version: 1,
-  created_at: `2026-12-0${String(number)}T12:00:00Z`,
+  created_at: `2026-11-${String((number % 28) + 1).padStart(2, '0')}T12:00:00Z`,
   tracks,
   ...fields,
 });
@@ -165,6 +168,52 @@ const window = (start: number, end: number, programmeId: string): WindowIo => ({
   options: [{ programme_id: programmeId, weight: 100, pick: 'random', rest_days: 0 }],
 });
 
+/** Programmes that the days are made of: title, colour, minutes, and ready episodes. */
+const STATION: readonly (readonly [
+  title: string,
+  color: string,
+  minutes: number,
+  episodes: Readonly<Record<number, string | null>>,
+])[] = [
+  ['Lost house', '#a987fd', 180, { 6: 'Planet uterus', 7: 'Empty rooms' }],
+  ['Echo unit', '#6b9efd', 180, { 17: 'Night bus', 18: 'Low tide', 19: 'Harbour lights' }],
+  ['Утренний эфир', '#f57717', 180, { 41: 'Среда', 42: 'Повтор' }],
+  [
+    'Crates',
+    '#d19308',
+    120,
+    { 11: 'Belgrade', 12: 'Riga market', 13: 'Tapes from Omsk', 14: null },
+  ],
+  ['Tape loops', '#0cb9a6', 60, { 2: null, 3: null, 4: 'Magnetofon' }],
+  ['Signals', '#a3a3a3', 15, { 120: null }],
+  ['Harbour', '#38bd5a', 45, { 5: 'Yurets' }],
+  ['Dub hours', '#38bd5a', 120, { 8: 'Dubplates', 9: 'Echo chamber' }],
+  ['Club night', '#f86791', 240, { 26: 'Warehouse', 27: 'Basement' }],
+  ['Residents', '#fc6b60', 90, { 4: 'Random selection', 5: 'Closing set' }],
+];
+
+const stationId = (index: number): string => fixed(100 + index * 1000);
+
+const stationProgrammes = (): readonly StoredProgramme[] =>
+  STATION.map(([title, color, minutes], index) => ({
+    ...programme(stationId(index), { title, color, duration_minutes: minutes }),
+    slug: `station-${String(index)}`,
+    start_mode: ['Signals', 'Club night'].includes(title) ? ('hard' as const) : ('soft' as const),
+  }));
+
+const stationEpisodes = (): readonly StoredEpisode[] =>
+  STATION.flatMap(([, , minutes, episodes], index) =>
+    Object.entries(episodes).map(([number, title]) =>
+      episode(
+        fixed(100 + index * 1000 + Number(number)),
+        stationId(index),
+        Number(number),
+        tracksFor(minutes, index * 31 + Number(number) * 7),
+        { title, status: 'ready', version: 2 },
+      ),
+    ),
+  );
+
 /** A station with a few programmes: a long one with a long episode, a ready one, an archived one. */
 export function seed(): Store {
   const known = TRACK_LIST.filter((track) => track.duration_ms !== null);
@@ -176,6 +225,7 @@ export function seed(): Store {
         item,
       ]),
     ),
+    plans: new Map(),
     days: new Map(
       [0, 1, 2, 3, 4, 5, 6].map((weekday) => [
         `1:${String(weekday)}`,
@@ -195,6 +245,7 @@ export function seed(): Store {
           color: '#f57717',
           start_mode: 'hard',
         }),
+        ...stationProgrammes(),
         programme(fixed(3), { title: 'Архивные записи', archived_at: '2026-11-01T00:00:00Z' }),
       ].map((item) => [item.id, item]),
     ),
@@ -204,6 +255,7 @@ export function seed(): Store {
           title: 'Выпуск о трамваях, последних поездах и о том, как долго идти домой пешком',
         }),
         episode(fixed(12), MORNING, 1, known.slice(0, 16), { status: 'ready' }),
+        ...stationEpisodes(),
       ].map((item) => [item.id, item]),
     ),
   };

@@ -6,6 +6,8 @@ import { createHttpChannelRepository } from '@/entities/channel';
 import type { ChannelRepository } from '@/entities/channel';
 import { createHttpCoverRepository } from '@/entities/cover';
 import type { CoverRepository } from '@/entities/cover';
+import { createHttpDayRepository } from '@/entities/day';
+import type { DayRepository } from '@/entities/day';
 import { createHttpEpisodeRepository } from '@/entities/episode';
 import type { EpisodeRepository } from '@/entities/episode';
 import { createHttpAudioSource } from '@/entities/playback';
@@ -32,6 +34,7 @@ export interface AppDependencies {
   readonly audioSource: AudioSource;
   readonly channelRepository: ChannelRepository;
   readonly rulesRepository: RulesRepository;
+  readonly dayRepository: DayRepository;
 }
 
 /** Creates a query client that logs failed queries and mutations. */
@@ -86,5 +89,6 @@ export function createDependencies(config: AppConfig, logger: Logger): AppDepend
     audioSource: createHttpAudioSource(config.apiBaseUrl),
     channelRepository: createHttpChannelRepository(apiClient),
     rulesRepository: createHttpRulesRepository(apiClient),
+    dayRepository: createHttpDayRepository(apiClient),
   };
 }

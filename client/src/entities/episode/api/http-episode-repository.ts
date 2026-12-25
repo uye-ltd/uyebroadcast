@@ -9,7 +9,7 @@ import {
 } from '@/shared/api';
 import type { ApiClient, EpisodeOut, EpisodeSummaryOut } from '@/shared/api';
 
-import type { Episode, EpisodeSummary } from '../model/episode';
+import type { Episode, EpisodeStatus, EpisodeSummary } from '../model/episode';
 import type { EpisodeRepository } from '../model/repository';
 
 const toEpisode = (dto: EpisodeOut): Episode => ({
@@ -42,14 +42,20 @@ const toSummary = (dto: EpisodeSummaryOut): EpisodeSummary => ({
 export function createHttpEpisodeRepository(client: ApiClient): EpisodeRepository {
   const options = { client, throwOnError: true as const };
   const path = (id: string) => ({ path: { episode_id: id } });
+  const list = async (programmeId: string, cursor: string | null, status?: EpisodeStatus) => {
+    const { data } = await episodesList({
+      ...options,
+      query: {
+        programme_id: programmeId,
+        ...(status === undefined ? {} : { status }),
+        ...(cursor === null ? {} : { cursor }),
+      },
+    });
+    return { items: data.items.map(toSummary), nextCursor: data.next_cursor };
+  };
   return {
-    list: async (programmeId, cursor) => {
-      const { data } = await episodesList({
-        ...options,
-        query: { programme_id: programmeId, ...(cursor === null ? {} : { cursor }) },
-      });
-      return { items: data.items.map(toSummary), nextCursor: data.next_cursor };
-    },
+    list: (programmeId, cursor) => list(programmeId, cursor),
+    listReady: (programmeId, cursor) => list(programmeId, cursor, 'ready'),
     hasReady: async (programmeId) => {
       const { data } = await episodesList({
         ...options,

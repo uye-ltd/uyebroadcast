@@ -36,6 +36,22 @@ Entities define repository ports; HTTP adapters implement them over the client g
 
 The API saves one day per request, so a change of several days is a series of requests: the panel says which days were refused and repeating it is safe. The selected channel, view and date are in the address of `/rules`.
 
+## The schedule
+
+| Slice                  | Holds                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `entities/day`         | Days, airings, holes; `model/clock.ts`: minutes, locks, the state of a day   |
+| `features/edit-day`    | `DayEdit`: every change of a day, its request, its words, and what undoes it |
+| `widgets/day-schedule` | The schedule screen: navigation, notices, the grid, the panel of an airing   |
+
+- **Address.** `/?date=2026-12-26&channel=2`. Without a date the screen is on today and moves on at midnight; `channel` is the one shown on a phone.
+- **Time.** Locks and the line of now use the clock of the server (`now` of the answer less the local clock). What is on is read from the plan; the radio does not report it here.
+- **Freshness.** The date on the screen and tomorrow are read again every 15 seconds and on focus. An answer to a change is written into the cache at once.
+- **Changes.** Each one is a request at the version on the screen. After any refusal the day is read again and the input stays; the messages are in `edit-day/model/messages.ts`.
+- **Consequences.** `edit-day/model/consequences.ts` tells before the click what a time displaces or empties. The server decides; this only warns.
+- **Undo.** `inverseOf` gives the one request that restores the day: for a swap, a time, tracks, an airing added to free time, and a deleted or replaced airing that was an unchanged copy of its episode. For anything else there is no Undo. An airing that came back counts as changed by hand.
+- **Sent.** A ready day is sent with every change. `sent_version` says that the message is queued, not that the radio has it.
+
 ### Saving
 
 Forms of programmes and episodes are saved on request (the Save key, Ctrl+S, or Cmd+S), never on their own, so that a ready episode can be rearranged without passing through draft.

@@ -21,14 +21,12 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });
 
-for (const path of ['/_kit', '/_kit/day']) {
-  test(`has no detectable accessibility violations on ${path}`, async ({ page }) => {
-    await page.goto(path);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+test('has no detectable accessibility violations in the samples', async ({ page }) => {
+  await page.goto('/_kit');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-    await expectAccessible(page);
-  });
-}
+  await expectAccessible(page);
+});
 
 for (const [trigger, popup] of [
   ['Dialog', 'dialog'],

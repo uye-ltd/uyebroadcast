@@ -34,7 +34,7 @@
 }
 
 /* A panel at the side leaves the rest in sight. */
-.popup[data-size='side'] {
+.popup[data-size~='side'] {
   top: 0;
   right: 0;
   left: auto;
@@ -82,7 +82,18 @@
   gap: var(--space-3);
 }
 
-.popup[data-size='side'] .body {
+.popup[data-size~='side'] .body {
   flex: 1;
   align-content: start;
+}
+
+.popup[data-size~='wide'] {
+  width: min(76rem, 100vw);
+}
+
+/* One child takes the whole height and scrolls its columns by itself. */
+.popup[data-size~='wide'] .body {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: stretch;
 }

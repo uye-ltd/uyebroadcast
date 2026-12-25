@@ -25,7 +25,11 @@ export function RulesPage({
       <WeekRules
         selection={selection}
         onSelect={onSelect}
-        scheduleLink={<Link to="/">Open Schedule</Link>}
+        renderScheduleLink={(day, text) => (
+          <Link to="/" search={day}>
+            {text}
+          </Link>
+        )}
         onUnsaved={(discard) => {
           unsaved.current = discard;
         }}

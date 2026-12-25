@@ -1,0 +1,4 @@
+.list {
+  width: min(18rem, 100%);
+  min-width: 12rem;
+}

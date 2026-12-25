@@ -36,7 +36,7 @@ export function ControlSamples(): ReactNode {
         <Button variant="danger">Delete</Button>
         <Button variant="quiet">Cancel</Button>
         <Button disabled>Rebuild</Button>
-        <ButtonLink href="/_kit/day">Day study</ButtonLink>
+        <ButtonLink href="/">Schedule</ButtonLink>
         <Button size="sm">Update</Button>
         <IconButton icon="search" label="Search" size="sm" />
         <IconButton icon="more" label="More actions" />

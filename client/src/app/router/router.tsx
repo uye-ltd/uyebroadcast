@@ -9,6 +9,7 @@ import type { RouterHistory } from '@tanstack/react-router';
 import { NotFoundPage } from '@/pages/not-found';
 import { SchedulePage } from '@/pages/schedule';
 import { APP_NAME } from '@/shared/config';
+import { isDate } from '@/shared/lib/time';
 import { Spinner } from '@/shared/ui';
 
 import type { AppDependencies } from '../composition/dependencies';
@@ -43,7 +44,28 @@ const scheduleRoute = createRoute({
   getParentRoute: () => editorRoute,
   path: '/',
   head: title('Schedule'),
-  component: SchedulePage,
+  validateSearch: (search: Record<string, unknown>): { date?: string; channel?: number } => ({
+    ...(typeof search['date'] === 'string' && isDate(search['date'])
+      ? { date: search['date'] }
+      : {}),
+    ...(typeof search['channel'] === 'number' ? { channel: search['channel'] } : {}),
+  }),
+  component: function Route() {
+    const navigate = scheduleRoute.useNavigate();
+    return (
+      <SchedulePage
+        selection={scheduleRoute.useSearch()}
+        onSelect={({ date, channel }) => {
+          void navigate({
+            search: {
+              ...(date === undefined ? {} : { date }),
+              ...(channel === undefined ? {} : { channel }),
+            },
+          });
+        }}
+      />
+    );
+  },
 });
 
 const programmesRoute = createRoute({
@@ -140,12 +162,6 @@ const kitRoutes = import.meta.env.DEV
         path: '/_kit',
         head: title('Components'),
         component: lazyRouteComponent(() => import('@/pages/kit'), 'KitPage'),
-      }),
-      createRoute({
-        getParentRoute: () => editorRoute,
-        path: '/_kit/day',
-        head: title('Day study'),
-        component: lazyRouteComponent(() => import('@/pages/kit'), 'DayStudyPage'),
       }),
     ]
   : [];

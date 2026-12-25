@@ -57,3 +57,8 @@
   border: 1px solid var(--color-danger);
   background: var(--color-gap);
 }
+
+.slot[data-gap='past'] {
+  border-color: var(--color-border);
+  background: none;
+}

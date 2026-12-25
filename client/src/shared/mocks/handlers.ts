@@ -4,6 +4,8 @@ import type { Me } from '@/shared/api';
 
 import { catalogueHandlers } from './catalogue-handlers';
 import { channelHandlers } from './channel-handlers';
+import { seedPlans } from './day-data';
+import { dayHandlers } from './day-handlers';
 import { episodeHandlers } from './episode-handlers';
 import { problem } from './problem';
 import { programmeHandlers } from './programme-handlers';
@@ -17,6 +19,7 @@ export function createHandlers(baseUrl = '') {
   let signedIn = true;
   const api = `${baseUrl}/api/v1`;
   const store = seed();
+  seedPlans(store);
   return [
     // Without a session every endpoint refuses; with one, the handlers below answer.
     http.all(`${api}/*`, () => (signedIn ? undefined : problem(401, 'unauthorized', 'Signed out'))),
@@ -44,5 +47,6 @@ export function createHandlers(baseUrl = '') {
     ...episodeHandlers(api, store),
     ...channelHandlers(api, store),
     ...rulesHandlers(api, store),
+    ...dayHandlers(api, store),
   ];
 }

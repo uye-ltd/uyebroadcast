@@ -57,7 +57,7 @@ test('covers the week of a new channel with two windows', async ({ page }) => {
 
   await expect(page.getByText('Covered', { exact: true })).toHaveCount(7);
   await expect(page.getByRole('heading', { name: /will not air/ })).toBeHidden();
-  await expect(page.getByText(/do not change by themselves/)).toBeVisible();
+  await expect(page.getByText(/No day has been built from these rules yet/)).toBeVisible();
   await expect(
     page.getByRole('button', { name: /^Monday 12:00–24:00: Long night 70%, Long day 30%/ }),
   ).toBeVisible();

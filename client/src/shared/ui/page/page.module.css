@@ -74,3 +74,15 @@
     padding: var(--space-4);
   }
 }
+
+/* A phone is too low for a view of its own under the bar, so there the page scrolls. */
+@media (width >= 48rem) {
+  .page[data-fill] {
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100%;
+  }
+
+  .page[data-fill] .body {
+    padding-bottom: 0;
+  }
+}

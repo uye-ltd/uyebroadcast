@@ -1,0 +1,209 @@
+.box {
+  --head: 2.25rem;
+  --ruler: 4rem;
+
+  position: relative;
+  overflow: auto;
+  min-height: 16rem;
+  isolation: isolate;
+
+  /* What gets the focus comes out from under the names and the ruler. */
+  scroll-padding: var(--head) 0 0 var(--ruler);
+}
+
+.grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--ruler) repeat(var(--columns), minmax(12rem, 1fr));
+  column-gap: var(--space-2);
+  min-width: calc(var(--ruler) + var(--columns) * 12.5rem);
+}
+
+/* Two more lines: what is on now and next. */
+.box[data-today] {
+  --head: 4.25rem;
+}
+
+/* The hours stay in sight when there are more channels than fit. */
+.rulerColumn {
+  position: sticky;
+  z-index: var(--z-sticky-corner);
+  left: 0;
+  background-color: var(--color-bg);
+}
+
+.corner,
+.head {
+  position: sticky;
+  z-index: var(--z-sticky);
+  top: 0;
+  height: var(--head);
+  background-color: var(--color-bg);
+}
+
+.corner {
+  display: flex;
+  align-items: start;
+  gap: var(--space-1);
+  padding-top: var(--space-0);
+}
+
+/* Covers the space before its column too, for the line of now to pass under it. */
+.head {
+  overflow: hidden;
+  margin-left: var(--space-bleed-2);
+  padding-left: var(--space-2);
+  border-bottom: 1px solid var(--color-border-strong);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 2rem;
+}
+
+.name {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  font-size: var(--font-size-lg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.now,
+.next {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.next {
+  color: var(--color-text-muted);
+}
+
+.channel {
+  min-width: 0;
+}
+
+.none {
+  height: calc(var(--hour) * 24);
+  border: 1px solid var(--color-border);
+}
+
+/* In sight wherever the grid is scrolled to. */
+.unbuilt {
+  position: sticky;
+  top: calc(var(--head) + var(--space-8));
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  max-width: 24rem;
+  margin: var(--space-8) auto;
+  padding: 0 var(--space-4);
+}
+
+.mark {
+  display: flex;
+  color: var(--color-warning);
+}
+
+.locked {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--weight-strong);
+}
+
+.fill,
+.empty {
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  line-height: var(--line-height-tight);
+}
+
+.fill {
+  cursor: pointer;
+}
+
+.fill:hover {
+  outline: 1px solid var(--color-hover);
+}
+
+.fill:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+
+.empty {
+  color: var(--color-text-muted);
+}
+
+.plate {
+  z-index: var(--z-over-now-line);
+  overflow: hidden;
+  max-width: 100%;
+  padding: 0 var(--space-1);
+  background-color: var(--color-bg);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plateTime {
+  font-weight: var(--weight-strong);
+}
+
+.nowLine,
+.nowTime {
+  position: absolute;
+  top: calc(var(--head) + var(--now) * var(--hour) / 60);
+  pointer-events: none;
+}
+
+.nowLine {
+  z-index: var(--z-now-line);
+  right: 0;
+  left: var(--ruler);
+  height: 2px;
+  background-color: var(--color-live);
+  box-shadow: var(--shadow-now-line);
+}
+
+.nowTime {
+  left: 0;
+  width: 100%;
+  padding: var(--space-0) var(--space-2);
+  background-color: var(--color-key-danger);
+  color: var(--color-key-danger-text);
+  font-family: var(--font-display);
+  font-size: var(--font-size-sm);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-display);
+  line-height: 1.2;
+  translate: 0 -50%;
+}
+
+/* One channel at a time on a phone. */
+@media (width < 48rem) {
+  .grid {
+    grid-template-columns: var(--ruler) minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .channel:not([data-selected]) {
+    display: none;
+  }
+}

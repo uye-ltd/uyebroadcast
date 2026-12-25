@@ -7,8 +7,12 @@ import type { Session, SessionRepository } from '@/entities/session';
 import { APP_NAME } from '@/shared/config';
 import { createNoopLogger } from '@/shared/lib/logger';
 import type { Logger } from '@/shared/lib/logger';
+import { dateOf, formatDate } from '@/shared/lib/time';
 import { createTestQueryClient } from '@tests/support';
 import { renderApp } from '@tests/support/app';
+
+// The heading of the main screen is the date it shows.
+const TODAY = formatDate(dateOf(Date.now()));
 
 const EDITOR: Session = { status: 'editor', username: 'editor', roles: ['editor'] };
 
@@ -29,7 +33,7 @@ describe('App', () => {
   it('shows the schedule to an editor', async () => {
     renderAs('/');
 
-    expect(await screen.findByRole('heading', { name: 'Schedule' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: TODAY })).toBeVisible();
     await waitFor(() => {
       expect(document.title).toBe(`Schedule · ${APP_NAME}`);
     });
@@ -42,7 +46,7 @@ describe('App', () => {
     ['/archive', 'Archive'],
     ['/log', 'Log'],
     ['/_kit', 'Components'],
-    ['/_kit/day', 'Thursday 25 December'],
+    ['/?date=2026-12-24', 'Thursday 24 December'],
   ])('opens %s inside the frame', async (path, heading) => {
     renderAs(path);
 
@@ -101,7 +105,7 @@ describe('App', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not check your session');
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(await screen.findByRole('heading', { name: 'Schedule' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: TODAY })).toBeVisible();
   });
 
   it('renders the not-found page for unknown URLs', async () => {

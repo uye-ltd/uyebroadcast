@@ -6,5 +6,5 @@ One slice per route screen (`pages/<name>/ui/<name>-page.tsx`, exported from `in
 - Compose widgets and features. Keep pages free of data fetching and business rules.
 - Route params and addresses reach a page as props from `app`.
 - May import widgets, features, entities, and shared. May not import other pages or `app`.
-- `kit` holds the component samples and the static day study; it is registered in development only.
+- `kit` holds the component samples; it is registered in development only.
 - Register the page in `app/router/router.tsx` with a `head` title.

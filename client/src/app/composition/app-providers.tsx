@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { CatalogueRepositoryProvider } from '@/entities/catalogue';
 import { ChannelRepositoryProvider } from '@/entities/channel';
 import { CoverRepositoryProvider } from '@/entities/cover';
+import { DayRepositoryProvider } from '@/entities/day';
 import { EpisodeRepositoryProvider } from '@/entities/episode';
 import { AudioSourceProvider, PlaybackProvider } from '@/entities/playback';
 import { ProgrammeRepositoryProvider } from '@/entities/programme';
@@ -30,7 +31,9 @@ function RepositoryProviders({
               <AudioSourceProvider value={dependencies.audioSource}>
                 <ChannelRepositoryProvider value={dependencies.channelRepository}>
                   <RulesRepositoryProvider value={dependencies.rulesRepository}>
-                    {children}
+                    <DayRepositoryProvider value={dependencies.dayRepository}>
+                      {children}
+                    </DayRepositoryProvider>
                   </RulesRepositoryProvider>
                 </ChannelRepositoryProvider>
               </AudioSourceProvider>

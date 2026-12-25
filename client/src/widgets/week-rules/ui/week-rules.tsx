@@ -2,8 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { channelQueries, useChannelRepository } from '@/entities/channel';
-import type { Channel } from '@/entities/channel';
+import { ChannelChoice, channelQueries, useChannelRepository } from '@/entities/channel';
 import { programmeQueries, useProgrammeRepository } from '@/entities/programme';
 import type { Programme } from '@/entities/programme';
 import { dayName, rulesQueries, shortDayName, useRulesRepository } from '@/entities/rule';
@@ -13,18 +12,11 @@ import { WindowPanel } from '@/features/edit-window';
 import type { WindowTarget } from '@/features/edit-window';
 import { AddSpecialDate, DeleteSpecialDate } from '@/features/manage-special-date';
 import { getErrorMessage } from '@/shared/api';
-import { useNow } from '@/shared/lib/time';
-import {
-  Button,
-  EmptyState,
-  ErrorState,
-  Notice,
-  Page,
-  SegmentedControl,
-  Select,
-  Spinner,
-} from '@/shared/ui';
+import { useToday } from '@/shared/lib/time';
+import { Button, EmptyState, ErrorState, Page, SegmentedControl, Spinner } from '@/shared/ui';
 
+import { BuiltDays } from './built-days';
+import type { ScheduleLink } from './built-days';
 import { DayRulesGrid } from './day-rules-grid';
 import { DaySummary } from './day-summary';
 
@@ -47,35 +39,9 @@ export interface RulesSelection {
 export interface WeekRulesProps {
   readonly selection: RulesSelection;
   readonly onSelect: (selection: RulesSelection) => void;
-  /** Link to the screen where built days are rebuilt. */
-  readonly scheduleLink: ReactNode;
+  /** Draws a link to a day on the screen where built days are rebuilt. */
+  readonly renderScheduleLink: ScheduleLink;
   readonly onUnsaved: (discard: (() => void) | null) => void;
-}
-
-/** Today in UTC as `YYYY-MM-DD`. */
-function useToday(): string {
-  return new Date(useNow()).toISOString().slice(0, 10);
-}
-
-function ChannelChoice({
-  channels,
-  value,
-  onChange,
-}: {
-  readonly channels: readonly Channel[];
-  readonly value: number;
-  readonly onChange: (channel: number) => void;
-}): ReactNode {
-  const options = channels.map((channel) => ({ value: channel.id, label: channel.title }));
-  // Keys while they fit a narrow screen side by side, a list otherwise.
-  const short = options.map(({ label }) => label).join('').length <= 24 && options.length <= 4;
-  return short ? (
-    <SegmentedControl label="Channel" options={options} value={value} onValueChange={onChange} />
-  ) : (
-    <div className={styles.channel}>
-      <Select label="Channel" hideLabel options={options} value={value} onValueChange={onChange} />
-    </div>
-  );
 }
 
 function DateKeys({
@@ -133,7 +99,7 @@ function SpecialDates({
   /** The one in the grid; absent while there are none. */
   readonly date: DayRules | undefined;
   readonly onShow: (date: string | undefined) => void;
-  readonly onSaved: () => void;
+  readonly onSaved: (days: readonly DayId[]) => void;
 }): ReactNode {
   return (
     <>
@@ -141,7 +107,7 @@ function SpecialDates({
         channelId={channelId}
         today={today}
         onCreated={(created) => {
-          onSaved();
+          onSaved([created]);
           onShow(created);
         }}
       />
@@ -158,7 +124,7 @@ function SpecialDates({
               channelId={channelId}
               rules={date}
               onDeleted={() => {
-                onSaved();
+                onSaved([date.day]);
                 onShow(undefined);
               }}
             />
@@ -249,23 +215,26 @@ function Editor({
   onTarget,
   selection,
   onSelect,
-  scheduleLink,
+  renderScheduleLink,
   onUnsaved,
 }: EditorProps): ReactNode {
-  const [saved, setSaved] = useState(false);
+  const [changed, setChanged] = useState<readonly DayId[]>([]);
   const [copied, setCopied] = useState<DayRules | null>(null);
   const special = selection.view === 'dates';
   const days = daysShown(rules, selection);
-  const onSaved = (): void => {
-    setSaved(true);
+  const onSaved = (saved: readonly DayId[]): void => {
+    setChanged((before) => [...new Set([...before, ...saved])]);
   };
   return (
     <>
-      {saved && (
-        <Notice actions={scheduleLink}>
-          Saved. Days already built do not change by themselves: rebuild them on the Schedule
-          screen.
-        </Notice>
+      {changed.length > 0 && (
+        <BuiltDays
+          channelId={channelId}
+          changed={changed}
+          rules={rules}
+          today={today}
+          renderLink={renderScheduleLink}
+        />
       )}
       {special && (
         <SpecialDates

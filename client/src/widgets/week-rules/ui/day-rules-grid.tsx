@@ -5,19 +5,11 @@ import { dayName, shortDayName } from '@/entities/rule';
 import type { DayId, DayRules, RuleWindow } from '@/entities/rule';
 import { colorTone } from '@/shared/lib/color';
 import { formatMinutes, formatSpan, formatTimeOfDay } from '@/shared/lib/time';
-import { Badge, DayColumn, DaySlot, HourRuler, Icon, IconButton } from '@/shared/ui';
+import { Badge, DayBlock, DayColumn, DaySlot, HourRuler, Icon, IconButton } from '@/shared/ui';
 
 import styles from './day-rules-grid.module.css';
 
 const UNKNOWN = '#a3a3a3';
-
-/** Under 16px only the colour fits, under 40px one line (`docs/design-system.md`). */
-function detailOf(height: number): 'bar' | 'line' | 'full' {
-  if (height < 16) {
-    return 'bar';
-  }
-  return height < 40 ? 'line' : 'full';
-}
 
 export interface DayRulesGridProps {
   readonly days: readonly DayRules[];
@@ -63,42 +55,28 @@ function Block({
   const warned = rules.warnings.some((warning) => warning.start === window.start);
   const name = `${dayName(rules.day)} ${formatSpan(window)}: ${words.join(', ')}${warned ? ', needs attention' : ''}`;
   return (
-    <button
-      type="button"
-      className={styles.block}
-      data-detail={detailOf(height)}
-      aria-label={name}
-      title={name}
-      onClick={onOpen}
-    >
-      {/* The width of each colour is its chance. */}
-      <span className={styles.split} aria-hidden="true">
-        {shares.map(({ id, weight, tone }) => (
-          <span
-            key={id}
-            className={styles.part}
-            style={
-              { '--weight': weight, '--fill': tone.fill, '--stripe': tone.stripe } as CSSProperties
-            }
-          />
-        ))}
-      </span>
-      <span className={styles.text} aria-hidden="true">
-        <span className={styles.time}>
-          {formatTimeOfDay(window.start)}
-          {warned && (
-            <span className={styles.mark}>
-              <Icon name="warning" />
-            </span>
-          )}
-        </span>
-        {shares.map(({ id, title, weight }) => (
-          <span key={id} className={styles.line}>
-            {shares.length > 1 && <span className={styles.weight}>{weight}%</span>} {title}
+    <DayBlock
+      name={name}
+      time={formatTimeOfDay(window.start)}
+      lines={shares.map(({ id, title, weight, tone }) => ({
+        key: id,
+        text: shares.length > 1 ? `${String(weight)}% ${title}` : title,
+        strong: true,
+        swatch: shares.length > 1 ? tone.stripe : undefined,
+      }))}
+      marks={
+        warned && (
+          <span className={styles.mark}>
+            <Icon name="warning" />
           </span>
-        ))}
-      </span>
-    </button>
+        )
+      }
+      // The width of each colour is its chance.
+      grounds={shares.map(({ id, weight, tone }) => ({ key: id, weight, fill: tone.fill }))}
+      stripe={shares[0]?.tone.stripe ?? UNKNOWN}
+      height={height}
+      onOpen={onOpen}
+    />
   );
 }
 

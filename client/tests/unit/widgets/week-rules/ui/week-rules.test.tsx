@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AppDependencies } from '@/app/composition/dependencies';
 import { server } from '@tests/support';
@@ -54,6 +54,10 @@ beforeEach(() => {
   sessionStorage.clear();
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('rules of a week', () => {
   it('shows the empty hours of every day and the troubled programmes', async () => {
     renderApp('/rules');
@@ -66,6 +70,8 @@ describe('rules of a week', () => {
   });
 
   it('fills a gap with two programmes in shares on several days', async () => {
+    // A Monday: the built days are today and tomorrow, which both use the changed rules.
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-12-28T12:00:00Z') });
     const view = renderApp('/rules?channel=2');
     await second(view);
     await loaded();
@@ -87,10 +93,33 @@ describe('rules of a week', () => {
     await userEvent.click(within(panel()).getByRole('button', { name: 'Save' }));
 
     await closed();
-    expect(screen.getByText(/do not change by themselves/)).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Open Schedule' })).toBeVisible();
+    expect(await screen.findByText(/rebuild them to use the new rules/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Open Mon 28 Dec' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Open Tue 29 Dec' })).toHaveAttribute(
+      'href',
+      '/?date=2026-12-29&channel=2',
+    );
     expect(blocks('Tuesday')[0]).toMatch(/00:00–01:00: Утренняя гимнастика 70%, Drift 30%/);
     expect(blocks('Wednesday')).toHaveLength(1);
+  });
+
+  it.each([
+    ['no day is built', () => HttpResponse.json({ items: [] }), /No day has been built/],
+    [
+      'the built days are unknown',
+      () => HttpResponse.json({ title: 'Disk full', status: 500 }, { status: 500 }),
+      /do not change by themselves\.$/,
+    ],
+  ])('says what a change means when %s', async (_name, answer, text) => {
+    renderApp('/rules?channel=2');
+    server.use(http.get(`${TEST_API}/api/v1/days`, answer));
+    await loaded();
+    await press('Fill 00:00–24:00, every day');
+    await add(/Утренняя гимнастика/);
+    await userEvent.click(within(panel()).getByRole('button', { name: 'Save' }));
+
+    await closed();
+    expect(await screen.findByText(text)).toBeVisible();
   });
 
   it('refuses an overlap and a window that crosses midnight', async () => {

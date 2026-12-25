@@ -5,22 +5,12 @@ import {
   channelsUnarchive,
   channelsUpdate,
 } from '@/shared/api';
-import type { ApiClient, ChannelIn, ChannelOut } from '@/shared/api';
+import type { ApiClient, ChannelIn } from '@/shared/api';
 
-import type { Channel, ChannelData } from '../model/channel';
+import type { ChannelData } from '../model/channel';
 import type { ChannelRepository } from '../model/repository';
 
-const toChannel = (dto: ChannelOut): Channel => ({
-  id: dto.id,
-  title: dto.title,
-  slug: dto.slug,
-  color: dto.color,
-  crossfadeSeconds: dto.crossfade_seconds,
-  tags: dto.tags,
-  sortOrder: dto.sort_order,
-  version: dto.version,
-  archived: dto.archived_at !== null,
-});
+import { toChannel } from './to-channel';
 
 const toBody = (data: ChannelData): ChannelIn => ({
   title: data.title,

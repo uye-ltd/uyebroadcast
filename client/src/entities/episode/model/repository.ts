@@ -4,6 +4,8 @@ import type { Episode, EpisodeChange, EpisodeData, EpisodePage, TrackUsage } fro
 export interface EpisodeRepository {
   /** Episodes of a programme, the newest first. */
   list(programmeId: string, cursor: string | null): Promise<EpisodePage>;
+  /** Those that may go on air. */
+  listReady(programmeId: string, cursor: string | null): Promise<EpisodePage>;
   get(id: string): Promise<Episode>;
   /** Whether the programme has an episode that may go on air. */
   hasReady(programmeId: string): Promise<boolean>;

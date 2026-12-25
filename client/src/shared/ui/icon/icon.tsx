@@ -14,6 +14,7 @@ const PATHS = {
   copy: 'M6 6h7v7H6zM3 10V3h7',
   edit: 'M3 13h2.5L13 5.5 10.5 3 3 10.5z',
   lock: 'M4 7.5h8V13H4zM5.5 7V3h5v4',
+  minus: 'M3.5 8h9',
   more: 'M3 8h.01M8 8h.01M13 8h.01',
   plus: 'M8 3.5v9M3.5 8h9',
   refresh: 'M13 3v4H9M12.5 9.5A5 5 0 1 1 12 5l1 2',

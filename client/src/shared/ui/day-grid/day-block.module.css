@@ -1,0 +1,164 @@
+.block {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.grounds {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  border-left: 5px solid var(--stripe);
+}
+
+.ground {
+  flex: var(--weight) 1 0;
+  background-color: var(--fill);
+}
+
+/* The now-line passes between the ground of a block and its text. */
+.text {
+  position: absolute;
+  z-index: var(--z-over-now-line);
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--space-0) var(--space-1) 0 var(--space-3);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+}
+
+.block[data-detail='bar'] .text {
+  display: none;
+}
+
+/* One line: the time, the words, and the marks at the end. */
+.block[data-detail='line'] .text {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: 0;
+}
+
+.head {
+  display: flex;
+  flex: none;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.time {
+  flex: none;
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-display);
+}
+
+.time[data-hard] {
+  padding: 0 var(--space-1);
+  background-color: var(--color-text);
+  color: var(--color-bg);
+}
+
+.marks {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  height: 1em;
+  margin-left: auto;
+}
+
+.block[data-detail='line'] .head {
+  display: contents;
+}
+
+.block[data-detail='line'] .marks {
+  order: 1;
+}
+
+.line {
+  flex: none;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.block[data-detail='line'] .line {
+  flex: 0 1 auto;
+}
+
+.line[data-strong] {
+  font-weight: var(--weight-strong);
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--space-1);
+  background-color: var(--swatch);
+}
+
+/* Each state differs in brightness or outline too, not only in colour. */
+.block[data-phase='past'] {
+  color: var(--color-text-muted);
+}
+
+.block[data-phase='past'] .grounds {
+  border-left-color: var(--color-border);
+}
+
+.block[data-phase='past'] .time[data-hard] {
+  background-color: var(--color-text-muted);
+}
+
+.block[data-drag='source'] {
+  opacity: var(--opacity-disabled);
+}
+
+.block:hover {
+  outline: 1px solid var(--color-hover);
+}
+
+/* The frame of a state lies over the ground and the text, inside, where neighbours do not cover it. */
+.block::after {
+  position: absolute;
+  z-index: var(--z-over-now-line);
+  inset: 0;
+  content: '';
+  pointer-events: none;
+}
+
+.block[data-phase='live']::after {
+  border: 2px solid var(--color-text);
+}
+
+.block[data-phase='locked']::after {
+  border: 2px dashed var(--color-text);
+}
+
+.block[data-drag='over']::after {
+  border: 3px dashed var(--color-hover);
+}
+
+.block:focus-visible {
+  outline: none;
+}
+
+.block:focus-visible::after,
+.block[data-phase]:focus-visible::after {
+  border: 3px solid var(--color-focus);
+}

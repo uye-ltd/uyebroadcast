@@ -22,7 +22,7 @@ export function CopyDayDialog({
   readonly from: DayRules;
   readonly week: readonly DayRules[];
   readonly onClose: () => void;
-  readonly onCopied: () => void;
+  readonly onCopied: (days: readonly DayId[]) => void;
 }): ReactNode {
   const others = week.filter(({ day }) => day !== from.day);
   const [chosen, setChosen] = useState<readonly DayId[]>([]);
@@ -57,7 +57,7 @@ export function CopyDayDialog({
                 {
                   onSuccess: () => {
                     toast({ title: 'Copied' });
-                    onCopied();
+                    onCopied(chosen);
                     onClose();
                   },
                 },

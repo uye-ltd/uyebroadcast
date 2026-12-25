@@ -17,7 +17,8 @@ describe('programmes', () => {
   it('searches and shows the archived ones', async () => {
     renderApp('/programmes');
     const table = await screen.findByRole('table', { name: 'Programmes' });
-    expect(within(table).getAllByRole('link')).toHaveLength(2);
+    expect(within(table).getByRole('link', { name: 'Утренняя гимнастика' })).toBeVisible();
+    expect(within(table).queryByRole('link', { name: 'Архивные записи' })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('radio', { name: 'Archived' }));
     expect(await screen.findByRole('link', { name: 'Архивные записи' })).toBeVisible();

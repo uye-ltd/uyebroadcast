@@ -21,13 +21,16 @@ export function DayColumn({
   );
 }
 
-/** A part of a `DayColumn`, placed and sized by its time. `gap` hatches time that nothing fills. */
+/** A part of a `DayColumn`, placed and sized by its time. `gap` hatches time that nothing fills, `past` if nothing can any more. */
 export function DaySlot({
   start,
   end,
   gap = false,
   children,
-}: Span & { readonly gap?: boolean | undefined; readonly children: ReactNode }): ReactNode {
+}: Span & {
+  readonly gap?: boolean | 'past' | undefined;
+  readonly children: ReactNode;
+}): ReactNode {
   return (
     <li
       className={styles.slot}

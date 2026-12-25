@@ -38,7 +38,12 @@ export function AppShell({
         <StationClock />
         <nav aria-label="Main" className={styles.nav}>
           {SECTIONS.map(({ to, label }) => (
-            <Link key={to} to={to} activeOptions={{ exact: to === '/' }} className={styles.key}>
+            <Link
+              key={to}
+              to={to}
+              activeOptions={{ exact: to === '/', includeSearch: false }}
+              className={styles.key}
+            >
               {label}
             </Link>
           ))}

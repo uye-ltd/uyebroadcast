@@ -19,6 +19,13 @@ export const episodeQueries = {
       initialPageParam: null as string | null,
       getNextPageParam: (page) => page.nextCursor,
     }),
+  ready: (repository: EpisodeRepository, programmeId: string) =>
+    infiniteQueryOptions({
+      queryKey: [...episodeKeys.lists(), programmeId, 'ready'],
+      queryFn: ({ pageParam }) => repository.listReady(programmeId, pageParam),
+      initialPageParam: null as string | null,
+      getNextPageParam: (page) => page.nextCursor,
+    }),
   detail: (repository: EpisodeRepository, id: string) =>
     queryOptions({
       queryKey: episodeKeys.detail(id),

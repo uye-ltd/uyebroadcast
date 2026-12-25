@@ -4,7 +4,6 @@ import {
   dropTargetForElements,
   monitorForElements,
 } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
-import { autoScrollForElements } from '@atlaskit/pragmatic-drag-and-drop-auto-scroll/element';
 import {
   attachClosestEdge,
   extractClosestEdge,
@@ -12,15 +11,9 @@ import {
 import { useEffect, useEffectEvent, useState } from 'react';
 import type { RefObject } from 'react';
 
-type Edge = 'top' | 'bottom';
+import { autoScrollAround } from '@/shared/lib/drag';
 
-const scrollParent = (element: Element): Element | null => {
-  let parent = element.parentElement;
-  while (parent !== null && !/auto|scroll/.test(getComputedStyle(parent).overflowY)) {
-    parent = parent.parentElement;
-  }
-  return parent;
-};
+type Edge = 'top' | 'bottom';
 
 /** Where an item lands when dropped on an edge of another. */
 export function dropPosition(from: number, over: number, edge: Edge): number {
@@ -40,9 +33,8 @@ export function useDropMonitor(
     if (element === null) {
       return undefined;
     }
-    const scrolled = scrollParent(element);
     return combine(
-      ...(scrolled === null ? [] : [autoScrollForElements({ element: scrolled })]),
+      autoScrollAround(element),
       monitorForElements({
         canMonitor: ({ source }) => source.data['listId'] === listId,
         onDrop: ({ source, location }) => {

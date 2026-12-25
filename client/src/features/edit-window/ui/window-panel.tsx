@@ -53,8 +53,8 @@ export interface WindowPanelProps {
   readonly target: WindowTarget;
   readonly programmes: readonly Programme[];
   readonly onClose: () => void;
-  /** Something was saved; days already built do not follow. */
-  readonly onSaved: () => void;
+  /** These days were saved; what is already built from them does not follow. */
+  readonly onSaved: (days: readonly DayId[]) => void;
   readonly onUnsaved: (discard: (() => void) | null) => void;
 }
 
@@ -153,7 +153,7 @@ function useRunChanges(
     save.mutate(changes, {
       onSuccess: (result) => {
         if (result.saved.length > 0) {
-          onSaved();
+          onSaved(result.saved);
         }
         if (result.failed.length === 0) {
           draft.discard();

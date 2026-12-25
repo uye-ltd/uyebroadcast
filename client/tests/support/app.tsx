@@ -15,15 +15,20 @@ configure({ asyncUtilTimeout: 5000 });
 
 export const TEST_API = 'http://localhost:3000';
 
-/** The application over the mock server, at `path`; the dependencies can stand in for another editor. */
-export function renderApp(path: string, overrides: Partial<AppDependencies> = {}): AppDependencies {
+/** The ports of the application over a mock server of their own. */
+export function mockDependencies(): AppDependencies {
   server.use(...createHandlers(TEST_API));
   const real = createDependencies(
     { apiBaseUrl: TEST_API, enableMocks: false, logLevel: 'error', logFormat: 'json' },
     createNoopLogger(),
   );
   real.queryClient.setDefaultOptions({ queries: { retry: false } });
-  const dependencies = { ...real, ...overrides };
+  return real;
+}
+
+/** The application over the mock server, at `path`; the dependencies can stand in for another editor. */
+export function renderApp(path: string, overrides: Partial<AppDependencies> = {}): AppDependencies {
+  const dependencies = { ...mockDependencies(), ...overrides };
   render(
     <App dependencies={dependencies} history={createMemoryHistory({ initialEntries: [path] })} />,
   );

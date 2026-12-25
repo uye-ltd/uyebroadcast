@@ -69,6 +69,20 @@ export const TRACK_LIST: readonly MockTrack[] = Array.from({ length: TRACKS }, (
   };
 });
 
+const KNOWN = TRACK_LIST.filter((track) => track.duration_ms !== null);
+
+/** Tracks of the catalogue from `offset` on that fill the minutes. */
+export function tracksFor(minutes: number, offset: number): readonly TrackOut[] {
+  const tracks: TrackOut[] = [];
+  let left = minutes * 60_000;
+  for (let index = offset; left > 0; index += 1) {
+    const track = KNOWN[index % KNOWN.length];
+    left -= track?.duration_ms ?? left;
+    tracks.push(...(track === undefined ? [] : [track]));
+  }
+  return tracks;
+}
+
 export interface MockRelease extends ReleaseOut {
   readonly tracks: readonly ReleaseTrackOut[];
 }
