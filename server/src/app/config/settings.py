@@ -1,0 +1,186 @@
+from collections.abc import Iterator
+from datetime import time
+from typing import Final, Literal, Self
+
+from pydantic import BaseModel, Field, SecretStr, model_validator
+from pydantic.fields import FieldInfo
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class DatabaseSettings(BaseModel):
+    """Postgres connection for the runtime and for migrations."""
+
+    url: SecretStr | None = Field(
+        default=None,
+        description=(
+            "Runtime DSN of the app role, postgresql+asyncpg://user:password@host:port/db;"
+            " the server does not start without it"
+        ),
+    )
+    migration_url: SecretStr | None = Field(
+        default=None,
+        description=(
+            "DSN of the owner role that runs migrations at startup,"
+            " postgresql+psycopg://...; the runtime DSN when unset"
+        ),
+    )
+    pool_size: int = Field(default=5, ge=1, description="Connections kept open in the runtime pool")
+    max_overflow: int = Field(
+        default=5,
+        ge=0,
+        description="Extra connections opened above pool_size under load",
+    )
+
+
+REALM_URL_PATTERN: Final[str] = r"^https?://[^\s?#]+[^\s?#/]$"
+USERNAME_PATTERN: Final[str] = r"^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$"
+
+
+class KeycloakSettings(BaseModel):
+    """Keycloak realm whose access tokens open the private API."""
+
+    issuer: str = Field(
+        pattern=REALM_URL_PATTERN,
+        description="Public URL of the realm, equal to the `iss` claim",
+    )
+    internal_url: str = Field(
+        pattern=REALM_URL_PATTERN,
+        description="URL of the realm on the container network, for the signing keys",
+    )
+    audience: str = Field(
+        default="uyecast-api",
+        min_length=1,
+        description="Required member of the `aud` claim",
+    )
+    client_id: str = Field(
+        default="uyecast",
+        min_length=1,
+        description="Client that must have obtained the token (`azp`)",
+    )
+    timeout: float = Field(default=3.0, gt=0, description="Seconds to fetch the signing keys")
+
+
+class ScheduleSettings(BaseModel):
+    """Daily background jobs."""
+
+    enabled: bool = Field(default=True, description="Run the background jobs")
+    daily_at: time = Field(
+        default=time(9, 0),
+        description="UTC time of the daily run; the jobs also run at startup",
+    )
+
+
+class Settings(BaseSettings):
+    """Load application settings from the environment."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="UYECAST_",
+        env_file=".env",
+        env_nested_delimiter="__",
+        extra="ignore",
+        # A startup error must not print the values, which include secrets.
+        hide_input_in_errors=True,
+    )
+
+    name: str = Field(default="uyecast", description="OpenAPI title and telemetry service name")
+    environment: Literal["development", "production", "test"] = Field(
+        default="development",
+        description="Deployment environment",
+    )
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = Field(
+        default="INFO",
+        description="Root log level",
+    )
+    log_format: Literal["json", "console"] | None = Field(
+        default=None,
+        description="Log renderer; console in development and json otherwise",
+    )
+    docs_enabled: bool | None = Field(
+        default=None,
+        description="Serve /docs and /openapi.json; disabled in production",
+    )
+    cors_origins: list[str] = Field(
+        default_factory=list,
+        description="Browser origins allowed by CORS; empty disables CORS",
+    )
+    cors_allow_credentials: bool = Field(
+        default=False,
+        description="Allow cookies and credentials in CORS requests",
+    )
+    cors_allow_headers: list[str] = Field(
+        default_factory=lambda: ["Authorization", "Content-Type", "X-Request-ID"],
+        description="Request headers allowed by CORS",
+    )
+    allowed_hosts: list[str] = Field(
+        default_factory=lambda: ["localhost", "127.0.0.1"],
+        description="Accepted Host headers; localhost is always allowed for probes",
+    )
+    otlp_endpoint: str | None = Field(
+        default=None,
+        description="OTLP/HTTP traces endpoint; tracing is off when unset",
+    )
+    database: DatabaseSettings = Field(
+        default_factory=DatabaseSettings,
+        description="Postgres database",
+    )
+    keycloak: KeycloakSettings | None = Field(
+        default=None,
+        description="Keycloak realm; without it no access token is accepted",
+    )
+    schedule: ScheduleSettings = Field(
+        default_factory=ScheduleSettings,
+        description="Background jobs",
+    )
+    dev_user: str | None = Field(
+        default=None,
+        pattern=USERNAME_PATTERN,
+        description="Demo editor of local /auth/ routes; refused in production",
+    )
+
+    @model_validator(mode="after")
+    def refuse_dev_user_in_production(self) -> Self:
+        """Never serve the passwordless demo login to the public."""
+        if self.environment == "production" and self.dev_user is not None:
+            raise ValueError("UYECAST_DEV_USER must not be set in production")
+        return self
+
+    @property
+    def resolved_log_format(self) -> Literal["json", "console"]:
+        """Select the explicit log format or the environment default."""
+        if self.log_format is not None:
+            return self.log_format
+        return "console" if self.environment == "development" else "json"
+
+    @property
+    def resolved_docs_enabled(self) -> bool:
+        """Select the explicit docs setting or the environment default."""
+        if self.docs_enabled is not None:
+            return self.docs_enabled
+        return self.environment != "production"
+
+
+def nested_model(field: FieldInfo) -> type[BaseModel] | None:
+    """Return the settings model of an optional nested section, if the field is one."""
+    for candidate in getattr(field.annotation, "__args__", (field.annotation,)):
+        if isinstance(candidate, type) and issubclass(candidate, BaseModel):
+            return candidate
+    return None
+
+
+def env_fields(
+    model: type[BaseModel] = Settings,
+    prefix: str = "UYECAST_",
+) -> Iterator[tuple[str, FieldInfo]]:
+    """Yield every leaf setting with its environment variable name."""
+    for name, field in model.model_fields.items():
+        variable = f"{prefix}{name.upper()}"
+        section = nested_model(field)
+        if section is None:
+            yield variable, field
+        else:
+            yield from env_fields(section, f"{variable}__")
+
+
+def load_settings() -> Settings:
+    """Load environment and .env settings for one application instance."""
+    return Settings()
