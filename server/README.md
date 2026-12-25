@@ -14,7 +14,8 @@ uv run poe serve    # http://127.0.0.1:8030
 uv run poe check
 ```
 
-The track catalogue and demo audio are optional: [docs/catalogue.md](docs/catalogue.md). Programmes,
+The track catalogue and demo audio are optional: [docs/catalogue.md](docs/catalogue.md). So is the
+exchange with uyeradio over RabbitMQ: [docs/broker.md](docs/broker.md). Programmes,
 episodes, channels and rules: [docs/schedule.md](docs/schedule.md). Days on air:
 [docs/days.md](docs/days.md).
 
@@ -40,6 +41,11 @@ The values in `.env.example` are for a local database only.
    schema `published` and `SELECT` on its views; uyecat's migrations grant them to `uyecast_app`
    when the role exists.
 2. Set `UYECAST_CATALOG__URL` to `postgresql+asyncpg://<role>:<password>@<host>:5432/uyecat`.
+
+### Broker
+
+Optional: create the RabbitMQ user `uyecast` as in the [root README](../README.md#rabbitmq) and set
+`UYECAST_BROKER__URL` to `amqp://uyecast:<password>@<host>:5672/`.
 
 ### Login
 

@@ -12,6 +12,7 @@
 | RabbitMQ | 127.0.0.1:5673, management 15673 | `--profile broker` with either Compose file |
 
 - The catalogue of uyecat and demo audio are optional and off by default. Set `UYECAST_CATALOG__URL` and `UYECAST_DEMO_AUDIO_DIR` in `server/.env` for `poe serve`; the Compose files start neither ([catalogue](../../server/docs/catalogue.md)).
+- RabbitMQ is optional too: the server connects only when `UYECAST_BROKER__URL` is set; the Compose files pass it on ([broker](../../server/docs/broker.md)).
 - `scripts/postgres/init-tenant.sh` creates the database and roles when the Postgres volume is empty. The two Compose files are separate projects with separate volumes and both publish 5435: run one Postgres at a time.
 - `compose.dev.yaml` mounts `server/src` and the client sources read-only and runs the `development` stage of each Dockerfile. Rebuild after a dependency change.
 - Vite proxies `/api`, `/auth`, `/live`, and `/ready` to FastAPI (`DEV_API_PROXY_TARGET`).

@@ -366,3 +366,33 @@ class OutboxRow(Base):
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     attempts: Mapped[int] = mapped_column(server_default=text("0"))
     last_error: Mapped[str | None] = mapped_column(Text)
+
+    # Set on a message that can never be published.
+    set_aside_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AiredTrackRow(Base):
+    """A track that went on air. Append-only, without foreign keys that could refuse history."""
+
+    __tablename__ = "aired_tracks"
+    __table_args__ = (
+        Index("ix_aired_tracks_started_at", "started_at", "id"),
+        Index("ix_aired_tracks_channel_id_started_at", "channel_id", "started_at", "id"),
+        Index(
+            "ix_aired_tracks_track_key_started_at",
+            "track_key",
+            "started_at",
+            postgresql_where=text("track_key IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    channel_id: Mapped[int]
+    airing_id: Mapped[UUID | None]
+    track_key: Mapped[str | None] = mapped_column(String(255))
+    title: Mapped[str] = mapped_column(Text)
+    artist: Mapped[str] = mapped_column(Text)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

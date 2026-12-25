@@ -32,6 +32,18 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+      rabbitmq:
+        image: rabbitmq:4-management-alpine@sha256:6d46b6db6905068152b2930d3301ec7a8ab5ed4b287e2c8f57f23c86a338cd5a
+        env:
+          RABBITMQ_DEFAULT_USER: uyecast
+          RABBITMQ_DEFAULT_PASS: uyecast
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity"
+          --health-interval 10s
+          --health-timeout 10s
+          --health-retries 12
     env:
       # Superuser DSN: the suite creates and drops its own databases on this server.
       UYECAST_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
@@ -43,6 +55,10 @@ jobs:
           working-directory: server
       - run: uv sync --locked --all-groups
       - run: uv run --no-sync poe check
+        env:
+          # The suite wipes this broker and restarts its application with `docker exec`.
+          UYECAST_TEST_RABBITMQ_URL: amqp://uyecast:uyecast@127.0.0.1:5672/
+          UYECAST_TEST_RABBITMQ_CONTAINER: ${{ job.services.rabbitmq.id }}
       - run: uv run --no-sync poe audit
 
   image:

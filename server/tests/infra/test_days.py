@@ -23,7 +23,6 @@ from app.services.day_views import DayState, get_day
 from app.services.days import Day
 from app.services.episodes import Episode, EpisodeTrack, delete_episode
 from app.services.errors import ConcurrentChangeError, StaleVersionError
-from app.services.outbox import Message
 from app.services.programmes import Programme
 from app.services.windows import DayRules, Option, Window
 from tests import postgres
@@ -240,27 +239,6 @@ async def test_the_database_keeps_days_consistent(
             await execute(stores(), statement)
 
 
-async def test_the_outbox_hands_out_each_message_once(stores: Callable[[], SqlStore]) -> None:
-    async with stores() as store:
-        for number in range(3):
-            await store.outbox.add(Message(f"day.{number}", {"n": number}))
-        await store.commit()
-
-    async with stores() as first, stores() as second:
-        mine = await first.outbox.pending(2)
-        others = await second.outbox.pending(5)
-        assert [item.message.payload["n"] for item in mine] == [0, 1]
-        assert [item.message.routing_key for item in others] == ["day.2"]
-        assert mine[0].message.exchange == "uyecast"
-        await first.outbox.mark_published(mine[0].id, NOW)
-        await first.outbox.mark_failed(mine[1].id, "refused")
-        await first.commit()
-
-    async with stores() as store:
-        left = await store.outbox.pending(5)
-    assert [(item.message.payload["n"], item.attempts) for item in left] == [(1, 1), (2, 0)]
-
-
 async def test_days_are_built_at_startup(settings: Settings, database_url: str) -> None:
     schedule = settings.schedule.model_copy(update={"enabled": True})
     config = settings.model_copy(update={"schedule": schedule})
@@ -271,7 +249,7 @@ async def test_days_are_built_at_startup(settings: Settings, database_url: str) 
             SqlStore(opened.database.sessions), ChannelData("C", None, "red", 0, (), 0)
         )
         async with asyncio.timeout(10):
-            [job, _] = container.jobs(opened.database, time(9), opened.clock)
+            [job, *_] = container.jobs(opened.database, time(9), opened.clock)
             await job.run()
 
     assert rows(database_url, built) == [(TODAY,), (TOMORROW,)]

@@ -1,7 +1,8 @@
 # The production-like stack from built images, on http://127.0.0.1:8032:
 #   docker compose up --build --detach --wait
 # `docker compose up -d postgres` starts only the Postgres of the native workflow (127.0.0.1:5435).
-# RabbitMQ is reserved for the exchange with uyeradio: `docker compose --profile broker up -d rabbitmq`.
+# The broker of the exchange with uyeradio is optional:
+#   UYECAST_BROKER__URL=amqp://uyecast:uyecast@rabbitmq:5672/ docker compose --profile broker up -d
 # Every password here is a local one; production secrets never enter the repository.
 name: uyecast
 
@@ -72,6 +73,8 @@ services:
       UYECAST_DEV_USER:
       # Passed on only when set: the optional track catalogue of uyecat.
       UYECAST_CATALOG__URL:
+      # Passed on only when set: RabbitMQ, locally the `rabbitmq` service of the profile `broker`.
+      UYECAST_BROKER__URL:
       UYECAST_DATABASE__URL: postgresql+asyncpg://uyecast_app:${UYECAST_APP_PASSWORD:-uyecast_app}@postgres:5432/uyecast
       UYECAST_DATABASE__MIGRATION_URL: postgresql+psycopg://uyecast_owner:${UYECAST_OWNER_PASSWORD:-uyecast_owner}@postgres:5432/uyecast
       UYECAST_ALLOWED_HOSTS: ${UYECAST_ALLOWED_HOSTS:-["localhost","127.0.0.1","server"]}
@@ -81,7 +84,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    networks: [app, db]
+    networks: [app, db, broker]
 
   client:
     <<: *hardening

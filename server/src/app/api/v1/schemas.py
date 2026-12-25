@@ -4,8 +4,9 @@ from datetime import date, datetime
 from typing import Annotated, Final, Self
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints, model_validator
 
+from app.services.aired import AiredEntry
 from app.services.catalogue import Facet, FacetKind, Release, Source, TrackSnapshot
 from app.services.channels import Channel, ChannelColor, ChannelData
 from app.services.covers import Cover
@@ -917,3 +918,75 @@ class SentOut(BaseModel):
     """How many messages were queued for the radio."""
 
     messages: int
+
+
+class AiredParams(PageParams):
+    """Query parameters of the log of plays; dates are UTC and `until` is included."""
+
+    channel_id: int | None = Field(default=None, ge=1, le=MAX_INT)
+    on: date | None = Field(default=None, alias="date")
+    since: date | None = None
+    until: date | None = None
+    track_key: str | None = Field(default=None, max_length=255, pattern=NO_NUL)
+
+    @model_validator(mode="after")
+    def one_kind_of_range(self) -> Self:
+        """Take either `date` or `since` and `until`, in order."""
+        if self.on is not None and (self.since is not None or self.until is not None):
+            raise ValueError("give either date or since/until")
+        if self.since is not None and self.until is not None and self.since > self.until:
+            raise ValueError("since is after until")
+        return self
+
+
+class AiredProgrammeOut(BaseModel):
+    """The programme of an airing."""
+
+    title: str
+    slug: str
+
+
+class AiredEpisodeOut(BaseModel):
+    """The episode of an airing."""
+
+    number: int
+    title: str | None
+
+
+class AiredOut(BaseModel):
+    """A track that went on air; programme and episode are null when the airing is unknown."""
+
+    id: UUID
+    channel_id: int
+    started_at: datetime
+    received_at: datetime
+    airing_id: UUID | None
+    track_key: str | None
+    title: str
+    artist: str
+    programme: AiredProgrammeOut | None
+    episode: AiredEpisodeOut | None
+
+    @classmethod
+    def of(cls, entry: AiredEntry) -> Self:
+        """Build the response of a recorded play."""
+        airing = entry.airing
+        return cls.model_validate(
+            asdict(entry.play)
+            | {
+                "received_at": entry.received_at,
+                "programme": None
+                if airing is None
+                else {"title": airing.programme_title, "slug": airing.programme_slug},
+                "episode": None
+                if airing is None
+                else {"number": airing.episode_number, "title": airing.episode_title},
+            }
+        )
+
+
+class AiredPage(BaseModel):
+    """One page of plays."""
+
+    items: list[AiredOut]
+    next_cursor: str | None

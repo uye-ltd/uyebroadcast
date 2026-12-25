@@ -2,7 +2,9 @@
 #   docker compose -f compose.dev.yaml up --build
 # Vite http://127.0.0.1:8031, FastAPI 127.0.0.1:8030, Postgres 127.0.0.1:5435.
 # Sources are mounted read-only: the server reloads and Vite updates the page on every change.
-# A demo user signs in on the login button.
+# A demo user signs in on the login button. With the broker:
+#   UYECAST_BROKER__URL=amqp://uyecast:uyecast@rabbitmq:5672/ docker compose -f compose.dev.yaml \
+#     --profile broker up --build
 name: uyecast-dev
 
 services:
@@ -36,7 +38,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    networks: !override [app, db, public]
+    networks: !override [app, db, broker, public]
 
   client:
     image: ${UYECAST_IMAGE_PREFIX:-uyecast}-client-dev:${UYECAST_IMAGE_TAG:-local}

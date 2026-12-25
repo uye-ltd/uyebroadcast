@@ -71,7 +71,7 @@ task = asyncio.create_task(worker(), context=contextvars.Context())
 
 ## Background work
 
-`open_container()` starts the daily scheduler (`app/infra/scheduler.py`). It runs the jobs at startup and then daily at `UYECAST_SCHEDULE__DAILY_AT` (UTC): `build_days` builds the [days](days.md) that are missing, and `clean_covers` deletes unused covers.
+`open_container()` starts the daily scheduler (`app/infra/scheduler.py`). It runs the jobs at startup and then daily at `UYECAST_SCHEDULE__DAILY_AT` (UTC): `build_days` builds the [days](days.md) that are missing, `clean_covers` deletes unused covers, and `purge_outbox` deletes messages published more than 30 days ago. With a broker URL it also starts the [exchange with uyeradio](broker.md).
 
 ## Login
 

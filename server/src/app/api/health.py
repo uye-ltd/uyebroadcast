@@ -23,9 +23,13 @@ async def ready(
     container: Annotated[AppContainer, Depends(get_container)],
     response: Response,
 ) -> dict[str, object]:
-    """Report readiness; 503 only when the database does not answer, not the catalogue."""
+    """Report readiness; 503 only when the database does not answer."""
     status: Literal["ok", "unavailable"] = "ok" if await database.check() else "unavailable"
     if status != "ok":
         response.status_code = 503
     catalogue = await container.catalogue.check()
-    return {"status": status, "dependencies": {"database": status, "catalogue": catalogue}}
+    broker = "disabled"
+    if container.broker is not None:
+        broker = "ok" if container.broker.connected else "unavailable"
+    dependencies = {"database": status, "catalogue": catalogue, "broker": broker}
+    return {"status": status, "dependencies": dependencies}

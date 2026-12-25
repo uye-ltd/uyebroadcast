@@ -230,7 +230,7 @@ def test_readiness_survives_a_catalogue_outage(down: TestClient) -> None:
     assert response.status_code == 200
     assert response.json() == {
         "status": "ok",
-        "dependencies": {"database": "ok", "catalogue": "unavailable"},
+        "dependencies": {"database": "ok", "catalogue": "unavailable", "broker": "disabled"},
     }
     assert 'app_storage_available{backend="catalogue"} 0.0' in down.get("/metrics").text
 

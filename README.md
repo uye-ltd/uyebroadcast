@@ -52,12 +52,24 @@ docker compose up --build --detach --wait         # http://127.0.0.1:8032
 
 It runs hardened and as `production`, so it has no demo login.
 
+### With the broker
+
+The exchange with uyeradio is off unless `UYECAST_BROKER__URL` is set. From containers:
+
+```bash
+UYECAST_BROKER__URL=amqp://uyecast:uyecast@rabbitmq:5672/ \
+  docker compose -f compose.dev.yaml --profile broker up --build
+```
+
+For the native workflow run `docker compose --profile broker up -d rabbitmq` and set
+`UYECAST_BROKER__URL=amqp://uyecast:uyecast@127.0.0.1:5673/` in `server/.env`.
+
 ### Ports
 
 | Port on 127.0.0.1 | Service | Started by |
 | --- | --- | --- |
 | 5435 | Postgres | both Compose files |
-| 5673, 15673 | RabbitMQ and its management | `--profile broker`; not used by the server yet |
+| 5673, 15673 | RabbitMQ and its management | `--profile broker` |
 | 8030 | FastAPI | `compose.dev.yaml` or `poe serve` |
 | 8031 | Vite | `compose.dev.yaml` or `pnpm dev` |
 | 8032 | client nginx | `compose.yaml` |
@@ -133,8 +145,19 @@ as uye-gate's README describes for `APP_ENCRYPTION_KEY`. Keep them in the shell,
 
 ### RabbitMQ
 
-The local broker has the user `uyecast` with the password `uyecast`; override it with
-`UYECAST_RABBITMQ_PASSWORD` before the first start. The server has no broker setting yet.
+`UYECAST_BROKER__URL` carries the password of uyecast's broker user. It is optional; without it
+nothing is published or consumed, and `/ready` reports the broker as `disabled`.
+
+1. Local development: the broker of `--profile broker` has the user `uyecast` with the password
+   `uyecast`; override it with `UYECAST_RABBITMQ_PASSWORD` before the first start.
+2. Other installs: generate a password with `openssl rand -hex 32` and create the user:
+   `rabbitmqctl add_user uyecast <password>`.
+3. Give it the permissions listed in [docs/deployment.md](docs/deployment.md#broker):
+   `rabbitmqctl set_permissions -p / uyecast <configure> <write> <read>`.
+   These rights do not create missing queues; on a broker without the topology of
+   infra-rabbitmq allow `.*` for all three.
+4. Put `UYECAST_BROKER__URL=amqp://uyecast:<password>@<host>:5672/` in the server's secret
+   environment (percent-encode special characters). Never commit it.
 
 ## License
 

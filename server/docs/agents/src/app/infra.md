@@ -6,6 +6,7 @@
 - `src/app/infra/catalogue.py`: `SqlCatalogue` reads uyecat's `published` schema in read-only transactions; it connects lazily, so an outage never stops startup. See [catalogue](../../../catalogue.md). `src/app/infra/demo_audio.py` implements `TrackAudio` with test files.
 - `src/app/infra/repositories.py`: `SqlStore` is one unit of work over every repository; it turns a constraint that a concurrent request broke into 409 `concurrent_change`. `SqlOutbox` stores the messages to uyeradio. `src/app/infra/images.py` re-encodes covers with Pillow.
 - `src/app/infra/models.py` holds the SQLAlchemy ORM models and the constraint naming convention. Schema changes need a revision; see the [migrations guide](../../migrations.md).
+- `src/app/infra/rabbitmq.py` keeps the broker connection, declares the topology and publishes; `src/app/infra/relay.py` drains the outbox, `src/app/infra/consumer.py` records `aired` messages, `src/app/infra/wire.py` mirrors their schema. See [broker](../../../broker.md).
 - `src/app/infra/keycloak.py` verifies access tokens and reads the `roles` claim; `src/app/infra/scheduler.py` runs the daily jobs.
 - Adapters implement ports defined in `app/services/`. `open_container()` in `src/app/container.py` owns client lifecycles and places them in `AppContainer`; HTTP code reaches them through `app/api/dependencies/`.
 - Client creation must not require a reachable external service at startup, except Postgres; an outage affects `/ready` only.

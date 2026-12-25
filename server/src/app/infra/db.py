@@ -25,6 +25,10 @@ MIGRATION_DRIVER: Final[str] = "postgresql+psycopg"
 # Session-level advisory lock key that serializes `upgrade head` across starting processes.
 MIGRATION_LOCK: Final[int] = zlib.crc32(b"uyecast:alembic")
 
+# Keys of `Session.info`: the event to set, and whether this session added a message.
+OUTBOX_SIGNAL: Final[str] = "outbox_signal"
+OUTBOX_ADDED: Final[str] = "outbox_added"
+
 logger = structlog.get_logger()
 
 
@@ -70,6 +74,9 @@ class Database:
         self._engine: AsyncEngine | None = None
         self._sessions: async_sessionmaker[AsyncSession] | None = None
 
+        # Set after a commit that put a message into the outbox.
+        self.outbox_added = asyncio.Event()
+
     @property
     def engine(self) -> AsyncEngine:
         """Return the open engine."""
@@ -100,7 +107,11 @@ class Database:
             pool_pre_ping=True,
         )
         self._engine = engine
-        self._sessions = async_sessionmaker(engine, expire_on_commit=False)
+        self._sessions = async_sessionmaker(
+            engine,
+            expire_on_commit=False,
+            info={OUTBOX_SIGNAL: self.outbox_added},
+        )
         logger.info("database_opened", url=describe_url(url))
 
     async def close(self) -> None:
@@ -162,7 +173,11 @@ class SqlUnitOfWork:
     async def commit(self) -> None:
         """Commit the current transaction."""
         await self.session.commit()
+        info = self.session.info
+        if info.pop(OUTBOX_ADDED, False) and (signal := info.get(OUTBOX_SIGNAL)) is not None:
+            signal.set()
 
     async def rollback(self) -> None:
         """Roll back the current transaction."""
         await self.session.rollback()
+        self.session.info.pop(OUTBOX_ADDED, None)

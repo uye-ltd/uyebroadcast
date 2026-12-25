@@ -87,8 +87,8 @@ and airs, and its `episode_id` or `programme_id` becomes null.
 ## Outbox
 
 `SqlStore.outbox` holds the messages to uyeradio ([contracts](../../docs/contracts/README.md)).
-`pending(limit)` locks the oldest unpublished ones, skipping those another process holds;
-`mark_published` and `mark_failed` record the attempt in the same transaction. Every version is a
-row of its own; a receiver ignores the older ones. Sending again repeats the current versions, so
-it only helps a receiver that has lost them. Nothing deletes old rows. The seeded channel list is
-not in the outbox until a channel changes or `/days/send` is called.
+[The publisher](broker.md) sends them in order for each routing key. Every version is a row of its
+own; a receiver ignores the older ones. Sending again repeats the current versions, so it only
+helps a receiver that has lost them. The daily job deletes rows published more than 30 days ago;
+unpublished and set-aside ones stay. The seeded channel list is not in the outbox until a channel
+changes or `/days/send` is called.

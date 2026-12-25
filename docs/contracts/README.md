@@ -10,6 +10,7 @@ uyecast and uyeradio talk through RabbitMQ. This directory is the source of the 
 
 ## Rules
 
+- Bindings: `uyeradio.schedule` to `uyecast` with `day.*` and `channels`; `uyecast.aired` to `uyeradio` with `aired.*`.
 - Both sides declare the topology, identically: queues are durable classic queues with the arguments `x-dead-letter-exchange: ""` and `x-dead-letter-routing-key: <queue>.dlq`. The queue `<queue>.dlq` is durable and has no arguments.
 - Messages are persistent JSON (`content_type: application/json`) and are published with confirms and the mandatory flag. Delivery is at least once.
 - A day and the channel list are full snapshots. A receiver applies only a version higher than the stored one, per channel and date for days.

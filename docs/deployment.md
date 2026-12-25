@@ -9,6 +9,7 @@ uyecast runs at `cast.uye.rocks` behind infra-edge, open to the VPN and the LAN 
 ```
 browser ─ pages ────────▶ edge ─▶ client nginx
         └ /auth/, /api/ ─▶ edge ─▶ uye-gate ─▶ server ─▶ Postgres
+                                               server ◀▶ RabbitMQ ◀▶ uyeradio
 ```
 
 ## Images and releases
@@ -19,10 +20,10 @@ A push to `main` runs the checks, then builds and signs two images: `ghcr.io/uye
 
 | Service | Image user | Port | Networks |
 | --- | --- | --- | --- |
-| `uyecast-server` | 10001 | 8030 | `uyecast` (internal), `postgres-net`, `auth-net`, `gate-net`, `telemetry-net` |
+| `uyecast-server` | 10001 | 8030 | `uyecast` (internal), `postgres-net`, `auth-net`, `gate-net`, `telemetry-net`, `rabbitmq-net` |
 | `uyecast-client` | 101 (`nginx`) | 8080, published as `127.0.0.1:8018` | `uyecast` (internal), a non-internal network for the port |
 
-Both run with a read-only root filesystem, a tmpfs on `/tmp`, `cap_drop: [ALL]`, and `no-new-privileges`. Neither needs a volume. Healthchecks are part of the images. `GET /ready` of the server also checks Postgres, and reports the uyecat catalogue without failing on it. `UYECAST_DEMO_AUDIO_DIR` stays unset in production.
+Both run with a read-only root filesystem, a tmpfs on `/tmp`, `cap_drop: [ALL]`, and `no-new-privileges`. Neither needs a volume. Healthchecks are part of the images. `GET /ready` of the server also checks Postgres, and reports the uyecat catalogue and the broker without failing on them. `UYECAST_DEMO_AUDIO_DIR` stays unset in production.
 
 ## Database
 
@@ -38,6 +39,23 @@ The migrations create the trusted extension `btree_gist`, which the owner of the
 The server also reads the schema `published` of the database `uyecat` as `uyecast_app`. PgBouncer
 must serve `uyecat` to that role, and the role must exist before uyecat's grant migration runs.
 
+## Broker
+
+The shared RabbitMQ of infra-rabbitmq, on `rabbitmq-net`, vhost `/`, user `uyecast`. That repository
+creates the topology of [docs/contracts](contracts/README.md) and the user; the server redeclares the
+same topology when it connects. The user needs:
+
+| Permission | Regex |
+| --- | --- |
+| configure | `^(uyecast\|uyeradio\|uyeradio\.schedule(\.dlq)?\|uyecast\.aired(\.dlq)?)$` |
+| write | `^(uyecast\|uyecast\.aired\|uyeradio\.schedule)$` |
+| read | `^(uyecast\|uyeradio\|uyecast\.aired)$` |
+
+Without write on `amq.default` the user can redeclare the queues but cannot create a missing one with
+dead-lettering: RabbitMQ must have the topology before the server starts.
+
+(`\|` is a plain `|` in the regex.) Run one broker user per application; uyeradio has its own.
+
 ## Settings
 
 Secrets are marked; [README "Credentials"](../README.md#credentials) explains them. All server settings are listed in [server/.env.example](../server/.env.example), client settings in [client/.env.example](../client/.env.example).
@@ -48,6 +66,7 @@ Secrets are marked; [README "Credentials"](../README.md#credentials) explains th
 | | `UYECAST_DATABASE__URL` | secret, role `uyecast_app` at `pgbouncer:6432/uyecast`, `postgresql+asyncpg://` |
 | | `UYECAST_DATABASE__MIGRATION_URL` | secret, role `uyecast_owner` at `postgres:5432/uyecast`, `postgresql+psycopg://`; past PgBouncer |
 | | `UYECAST_CATALOG__URL` | secret, role `uyecast_app` at `pgbouncer:6432/uyecat`, `postgresql+asyncpg://`; optional, read-only |
+| | `UYECAST_BROKER__URL` | secret, `amqp://uyecast:<password>@rabbitmq:5672/`; optional |
 | | `UYECAST_ALLOWED_HOSTS` | `["cast.uye.rocks","uyecast-server"]` |
 | | `UYECAST_KEYCLOAK__ISSUER` | `https://auth.uye.rocks/realms/uye` |
 | | `UYECAST_KEYCLOAK__INTERNAL_URL` | `http://keycloak:8080/realms/uye` |

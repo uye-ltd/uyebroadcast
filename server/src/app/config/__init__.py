@@ -1,4 +1,5 @@
 from app.config.settings import (
+    BrokerSettings,
     CatalogSettings,
     DatabaseSettings,
     KeycloakSettings,
@@ -8,6 +9,7 @@ from app.config.settings import (
 )
 
 __all__ = [
+    "BrokerSettings",
     "CatalogSettings",
     "DatabaseSettings",
     "KeycloakSettings",

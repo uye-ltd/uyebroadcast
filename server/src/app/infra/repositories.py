@@ -1,8 +1,9 @@
+import zlib
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import asdict, fields
 from datetime import date, datetime, timedelta
 from types import TracebackType
-from typing import Any, Self, cast, final
+from typing import Any, Final, Self, cast, final
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
@@ -19,11 +20,13 @@ from sqlalchemy import (
     tuple_,
     update,
 )
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.dialects import postgresql
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.infra.db import SqlUnitOfWork
+from app.infra.db import OUTBOX_ADDED, SqlUnitOfWork
 from app.infra.models import (
+    AiredTrackRow,
     AiringRow,
     AiringTrackRow,
     ChannelRow,
@@ -38,6 +41,7 @@ from app.infra.models import (
     WindowOptionRow,
     WindowRow,
 )
+from app.services.aired import AiredEntry, AiredFilter, AiringRef, Play
 from app.services.catalogue import Hit
 from app.services.channels import Channel, ChannelColor, ChannelData
 from app.services.covers import Cover, NormalizedImage
@@ -59,7 +63,7 @@ from app.services.episodes import (
     Status,
 )
 from app.services.errors import ConcurrentChangeError
-from app.services.outbox import Message, PendingMessage
+from app.services.outbox import Key, Message, PendingMessage
 from app.services.programmes import Lock, Programme, ReadyTotals, StartMode
 from app.services.rules import DayRef
 from app.services.windows import DayRules, Option, Pick, Window
@@ -134,6 +138,17 @@ def _with_totals() -> Select[UUID, int, int, int]:
         (func.count() - func.count(EpisodeTrackRow.duration_ms)).label("without_duration"),
         func.coalesce(func.sum(EpisodeTrackRow.duration_ms), 0).label("total_ms"),
     ).group_by(EpisodeTrackRow.episode_id)
+
+
+# Only one unit at a time publishes the outbox, so instances cannot reorder a key.
+OUTBOX_LOCK: Final[int] = zlib.crc32(b"uyecast:outbox")
+PENDING: Final[tuple[ColumnElement[bool], ...]] = (
+    OutboxRow.published_at.is_(None),
+    OutboxRow.set_aside_at.is_(None),
+)
+
+# SQLSTATE of a serialization failure and of a deadlock.
+RETRYABLE: Final[frozenset[str]] = frozenset({"40001", "40P01"})
 
 
 @final
@@ -814,15 +829,24 @@ class SqlOutbox:
                 payload=message.payload,
             )
         )
+        self._session.info[OUTBOX_ADDED] = True
 
-    async def pending(self, limit: int) -> Sequence[PendingMessage]:
-        """Lock and return the oldest unpublished messages that no other unit holds."""
+    async def pending(self, limit: int, skip: Collection[Key] = ()) -> Sequence[PendingMessage]:
+        """Return the oldest pending message of each key to the only unit that holds the lock."""
+        if not await self._session.scalar(select(func.pg_try_advisory_xact_lock(OUTBOX_LOCK))):
+            return []
+        key = tuple_(OutboxRow.exchange, OutboxRow.routing_key)
+        heads = (
+            select(OutboxRow.id)
+            .where(*PENDING, key.not_in(list(skip)))
+            .ext(postgresql.distinct_on(OutboxRow.exchange, OutboxRow.routing_key))
+            .order_by(OutboxRow.exchange, OutboxRow.routing_key, OutboxRow.id)
+        )
         statement = (
             select(OutboxRow)
-            .where(OutboxRow.published_at.is_(None))
+            .where(OutboxRow.id.in_(heads))
             .order_by(OutboxRow.id)
             .limit(limit)
-            .with_for_update(skip_locked=True)
             .execution_options(populate_existing=True)
         )
         return [
@@ -843,9 +867,101 @@ class SqlOutbox:
         """Record a failed attempt; the message stays pending."""
         await self._attempted(message_id, last_error=error)
 
+    async def set_aside(self, message_id: int, error: str, at: datetime) -> None:
+        """Stop trying to publish a message, keeping it."""
+        await self._attempted(message_id, last_error=error, set_aside_at=at)
+
+    async def oldest_age(self) -> float:
+        """Return the age in seconds of the oldest pending message, 0 when there is none."""
+        age = func.extract("epoch", func.now() - func.min(OutboxRow.created_at))
+        found = await self._session.scalar(select(age).where(*PENDING))
+        return max(float(found or 0), 0.0)
+
+    async def purge(self, before: datetime) -> int:
+        """Delete the messages published before a time."""
+        result = await self._session.execute(
+            delete(OutboxRow).where(OutboxRow.published_at < before)
+        )
+        return cast("CursorResult[Any]", result).rowcount
+
     async def _attempted(self, message_id: int, **values: object) -> None:
         statement = update(OutboxRow).where(OutboxRow.id == message_id)
         await self._session.execute(statement.values(attempts=OutboxRow.attempts + 1, **values))
+
+
+@final
+class SqlAired:
+    """The log of plays in Postgres; implements `AiredRepository`."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def add(self, play: Play) -> bool:
+        """Record a play unless its id is known."""
+        statement = (
+            postgresql.insert(AiredTrackRow)
+            .values(**asdict(play))
+            .on_conflict_do_nothing(index_elements=[AiredTrackRow.id])
+            .returning(AiredTrackRow.id)
+        )
+        return await self._session.scalar(statement) is not None
+
+    async def search(
+        self,
+        where: AiredFilter,
+        after: tuple[datetime, UUID] | None,
+        limit: int,
+    ) -> Sequence[AiredEntry]:
+        """Return plays with the titles of their airings, the newest first."""
+        row = AiredTrackRow
+        conditions: list[ColumnElement[bool]] = []
+        if where.channel_id is not None:
+            conditions.append(row.channel_id == where.channel_id)
+        if where.track_key is not None:
+            conditions.append(row.track_key == where.track_key)
+        if where.starts is not None:
+            conditions.append(row.started_at >= where.starts)
+        if where.ends is not None:
+            conditions.append(row.started_at < where.ends)
+        if after is not None:
+            conditions.append(tuple_(row.started_at, row.id) < after)
+        statement = (
+            select(row, AiringRow)
+            .outerjoin(AiringRow, AiringRow.id == row.airing_id)
+            .where(*conditions)
+            .order_by(row.started_at.desc(), row.id.desc())
+            .limit(limit)
+        )
+        return [
+            AiredEntry(
+                play=Play(
+                    id=aired.id,
+                    channel_id=aired.channel_id,
+                    started_at=aired.started_at,
+                    airing_id=aired.airing_id,
+                    track_key=aired.track_key,
+                    title=aired.title,
+                    artist=aired.artist,
+                ),
+                received_at=aired.received_at,
+                airing=None
+                if airing is None
+                else AiringRef(
+                    programme_title=airing.programme_title,
+                    programme_slug=airing.programme_slug,
+                    episode_number=airing.episode_number,
+                    episode_title=airing.episode_title,
+                ),
+            )
+            for aired, airing in await self._session.execute(statement)
+        ]
+
+
+def _lost_race(error: BaseException | None) -> bool:
+    """Report a constraint, serialization or deadlock failure caused by another transaction."""
+    if isinstance(error, IntegrityError):
+        return True
+    return isinstance(error, DBAPIError) and getattr(error.orig, "sqlstate", None) in RETRYABLE
 
 
 @final
@@ -867,16 +983,18 @@ class SqlStore:
     ) -> None:
         await self._unit.__aexit__(exc_type, exc, traceback)
 
-        # A constraint that the checks could not guarantee: another request won the race.
-        if isinstance(exc, IntegrityError):
+        # What the checks could not guarantee: another transaction won the race.
+        if _lost_race(exc):
             raise ConcurrentChangeError from exc
 
     async def commit(self) -> None:
         """Commit the current transaction."""
         try:
             await self._unit.commit()
-        except IntegrityError as error:
-            raise ConcurrentChangeError from error
+        except DBAPIError as error:
+            if _lost_race(error):
+                raise ConcurrentChangeError from error
+            raise
 
     async def rollback(self) -> None:
         """Discard the current transaction."""
@@ -916,3 +1034,8 @@ class SqlStore:
     def outbox(self) -> SqlOutbox:
         """Return the outbox of this unit."""
         return SqlOutbox(self._unit.session)
+
+    @property
+    def aired(self) -> SqlAired:
+        """Return the log of plays of this unit."""
+        return SqlAired(self._unit.session)

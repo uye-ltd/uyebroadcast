@@ -57,6 +57,18 @@ class CatalogSettings(BaseModel):
     )
 
 
+class BrokerSettings(BaseModel):
+    """RabbitMQ shared with uyeradio."""
+
+    url: SecretStr | None = Field(
+        default=None,
+        description=(
+            "AMQP URL of uyecast's user, amqp://user:password@host:port/;"
+            " nothing is exchanged with uyeradio when unset"
+        ),
+    )
+
+
 REALM_URL_PATTERN: Final[str] = r"^https?://[^\s?#]+[^\s?#/]$"
 USERNAME_PATTERN: Final[str] = r"^[A-Za-z0-9][A-Za-z0-9_-]{1,31}$"
 
@@ -151,6 +163,10 @@ class Settings(BaseSettings):
     catalog: CatalogSettings = Field(
         default_factory=CatalogSettings,
         description="Track catalogue of uyecat",
+    )
+    broker: BrokerSettings = Field(
+        default_factory=BrokerSettings,
+        description="RabbitMQ",
     )
     demo_audio_dir: Path | None = Field(
         default=None,

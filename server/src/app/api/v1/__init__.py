@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.errors import PROBLEM_RESPONSES, problem_responses
+from app.api.v1.aired import router as aired_router
 from app.api.v1.audio import router as audio_router
 from app.api.v1.catalogue import router as catalogue_router
 from app.api.v1.channels import router as channels_router
@@ -19,3 +20,4 @@ router.include_router(programmes_router)
 router.include_router(episodes_router)
 router.include_router(channels_router)
 router.include_router(days_router)
+router.include_router(aired_router)
