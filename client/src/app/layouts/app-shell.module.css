@@ -1,0 +1,140 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--width-rail) minmax(0, 1fr);
+  height: 100dvh;
+}
+
+.skip {
+  position: absolute;
+  z-index: var(--z-sticky);
+  top: 0;
+  left: 0;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--color-text);
+  color: var(--color-bg);
+  translate: 0 -110%;
+}
+
+.skip:focus-visible {
+  translate: none;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.logo {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-display);
+  line-height: var(--line-height-tight);
+  text-decoration: none;
+  text-shadow: var(--shadow-logo);
+}
+
+.logo:hover {
+  color: var(--color-hover);
+}
+
+/* A bank of latched keys, as on a tape recorder: the section you are in stays down. */
+.nav {
+  display: grid;
+  gap: var(--space-0);
+  padding-bottom: var(--travel-key);
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  height: var(--size-row);
+  margin-right: var(--travel-key);
+  padding: 0 var(--space-3);
+  background-color: var(--color-key);
+  box-shadow: var(--shadow-key);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  text-decoration: none;
+  user-select: none;
+  transition: translate var(--duration-press) ease-out;
+}
+
+.key:hover {
+  background-color: var(--color-key-hover);
+  color: var(--color-hover);
+}
+
+.key:active,
+.key[data-status='active'] {
+  box-shadow: none;
+  translate: var(--travel-key) var(--travel-key);
+}
+
+.key[data-status='active'] {
+  background-color: var(--color-text);
+  color: var(--color-bg);
+}
+
+.account {
+  margin-top: auto;
+}
+
+/* Positioned, so that hidden text far down a page does not stretch the window. */
+.main {
+  position: relative;
+  overflow: auto;
+  border-left: 1px solid var(--color-border);
+}
+
+.main:focus-visible {
+  outline-offset: -2px;
+}
+
+/* A phone gets a bar on top and one line of keys that scrolls sideways. */
+@media (width < 48rem) {
+  .shell {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    overflow: visible;
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .nav {
+    display: flex;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    overflow-x: auto;
+    margin: 0 var(--space-bleed-4);
+    padding: var(--space-1) var(--space-4);
+    scrollbar-width: none;
+  }
+
+  .key {
+    flex: none;
+  }
+
+  .account {
+    margin-top: 0;
+  }
+
+  .main {
+    border-top: 1px solid var(--color-border);
+    border-left: none;
+  }
+}

@@ -1,0 +1,26 @@
+.positioner {
+  z-index: var(--z-popup);
+}
+
+.popup {
+  display: grid;
+  gap: var(--space-3);
+  width: 20rem;
+  max-width: var(--available-width);
+  max-height: var(--available-height);
+  overflow-y: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-popup);
+  transition: opacity var(--duration-fast) ease-out;
+}
+
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  opacity: 0;
+}
+
+.title {
+  font-size: var(--font-size-lg);
+}

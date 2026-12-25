@@ -1,0 +1,36 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(28rem, 100%), 1fr));
+  gap: var(--space-12) var(--space-8);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.tones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--space-0);
+  width: 100%;
+}
+
+.tone {
+  padding: var(--space-1) var(--space-2);
+  border-left: 5px solid var(--tone-stripe);
+  background-color: var(--tone-fill);
+}
+
+.tone[data-past] {
+  background-color: var(--tone-past);
+  color: var(--color-text-muted);
+}

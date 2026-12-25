@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 import { getErrorMessage } from '@/shared/api';
 import { useLogger } from '@/shared/lib/logger';
-import { ErrorState } from '@/shared/ui';
+import { CenteredScreen, ErrorState } from '@/shared/ui';
 
 /** Shown when a route fails to render; logs the error and offers a retry. */
 export function RouteError({ error, reset }: ErrorComponentProps): ReactNode {
@@ -17,13 +17,15 @@ export function RouteError({ error, reset }: ErrorComponentProps): ReactNode {
   }, [logger, error]);
 
   return (
-    <ErrorState
-      title="Something went wrong"
-      message={getErrorMessage(error)}
-      onRetry={() => {
-        reset();
-        void router.invalidate();
-      }}
-    />
+    <CenteredScreen>
+      <ErrorState
+        title="Something went wrong"
+        message={getErrorMessage(error)}
+        onRetry={() => {
+          reset();
+          void router.invalidate();
+        }}
+      />
+    </CenteredScreen>
   );
 }

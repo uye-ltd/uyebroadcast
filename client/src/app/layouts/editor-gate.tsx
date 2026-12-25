@@ -6,24 +6,30 @@ import { sessionQueries, useSessionRepository } from '@/entities/session';
 import { NoAccessPage } from '@/pages/no-access';
 import { SignInRequiredPage } from '@/pages/sign-in-required';
 import { getErrorMessage } from '@/shared/api';
-import { ErrorState, Spinner } from '@/shared/ui';
+import { CenteredScreen, ErrorState, Spinner } from '@/shared/ui';
 
-/** Renders the matched page for an editor, and otherwise says why it cannot. */
+import { AppShell } from './app-shell';
+
+/** Renders the matched page in the application frame for an editor, and otherwise says why it cannot. */
 export function EditorGate(): ReactNode {
   const session = useQuery(sessionQueries.me(useSessionRepository()));
   const href = useRouterState({ select: (state) => state.location.href });
 
   if (session.data === undefined) {
-    return session.isError ? (
-      <ErrorState
-        title="Could not check your session"
-        message={getErrorMessage(session.error)}
-        onRetry={() => {
-          void session.refetch();
-        }}
-      />
-    ) : (
-      <Spinner label="Checking your session" />
+    return (
+      <CenteredScreen>
+        {session.isError ? (
+          <ErrorState
+            title="Could not check your session"
+            message={getErrorMessage(session.error)}
+            onRetry={() => {
+              void session.refetch();
+            }}
+          />
+        ) : (
+          <Spinner label="Checking your session" />
+        )}
+      </CenteredScreen>
     );
   }
   switch (session.data.status) {
@@ -32,6 +38,10 @@ export function EditorGate(): ReactNode {
     case 'forbidden':
       return <NoAccessPage />;
     case 'editor':
-      return <Outlet />;
+      return (
+        <AppShell username={session.data.username}>
+          <Outlet />
+        </AppShell>
+      );
   }
 }

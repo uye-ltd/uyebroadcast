@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { SessionRepositoryProvider } from '@/entities/session';
 import { LoggerProvider } from '@/shared/lib/logger';
+import { UiProvider } from '@/shared/ui';
 
 import type { AppDependencies } from './dependencies';
 
@@ -18,7 +19,7 @@ export function AppProviders({
     <QueryClientProvider client={dependencies.queryClient}>
       <LoggerProvider value={dependencies.logger}>
         <SessionRepositoryProvider value={dependencies.sessionRepository}>
-          {children}
+          <UiProvider>{children}</UiProvider>
         </SessionRepositoryProvider>
       </LoggerProvider>
     </QueryClientProvider>

@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => {
     loadEnv(mode, process.cwd(), 'DEV_')['DEV_API_PROXY_TARGET'] ?? 'http://127.0.0.1:8030';
 
   return {
+    // The E2E suite runs its own dev server beside `pnpm dev`; they must not share a dependency cache.
+    cacheDir: mode === 'kit' ? 'node_modules/.vite-kit' : 'node_modules/.vite',
     plugins: [
       react(),
       // React Compiler memoization adds branches that distort test coverage; tests run uncompiled.
@@ -43,6 +45,8 @@ export default defineConfig(({ mode }) => {
     preview: { port: 4173, strictPort: true, headers: readSecurityHeaders(), proxy: {} },
     build: {
       target: 'es2024',
+      // The CSP allows fonts from files only, and small subsets would become `data:` URLs.
+      assetsInlineLimit: 0,
       // Set to 'hidden' when an error tracker uploads source maps; the image build deletes them.
       sourcemap: false,
       rolldownOptions: {

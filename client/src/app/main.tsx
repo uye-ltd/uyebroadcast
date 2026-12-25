@@ -1,9 +1,11 @@
+import '@fontsource-variable/sofia-sans-semi-condensed';
+import '@fontsource-variable/tektur/standard.css';
+
 import './styles/global.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { applyStoredTheme } from '@/features/toggle-theme';
 import { readAppConfig } from '@/shared/config';
 import { createLogger } from '@/shared/lib/logger';
 import { reportWebVitals } from '@/shared/lib/web-vitals';
@@ -35,8 +37,6 @@ async function bootstrap(container: HTMLElement): Promise<void> {
   );
   reportWebVitals(logger);
 }
-
-applyStoredTheme();
 
 const container = document.getElementById('root');
 if (container === null) {

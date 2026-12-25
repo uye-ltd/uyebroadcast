@@ -1,46 +1,92 @@
 .button {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid transparent;
+  height: var(--size-control);
+  padding: 0 var(--space-3);
+  border: none;
   border-radius: var(--radius-sm);
-  font: inherit;
-  font-weight: var(--weight-strong);
+  background-color: var(--color-key);
+  box-shadow: var(--shadow-key);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--font-size-sm);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--duration-fast) ease;
+  user-select: none;
+  transition:
+    translate var(--duration-press) ease-out,
+    box-shadow var(--duration-press) ease-out;
+}
+
+.button[data-size='sm'] {
+  height: var(--size-control-sm);
+  padding: 0 var(--space-2);
+}
+
+.button[data-square] {
+  width: var(--size-control);
+  padding: 0;
+}
+
+.button[data-square][data-size='sm'] {
+  width: var(--size-control-sm);
+}
+
+.button:hover {
+  background-color: var(--color-key-hover);
+  color: var(--color-hover);
 }
 
 .button[data-variant='primary'] {
-  background-color: var(--color-primary);
-  color: var(--color-primary-contrast);
+  background-color: var(--color-key-main);
+  box-shadow: var(--shadow-key-main);
+  color: var(--color-key-main-text);
 }
 
 .button[data-variant='primary']:hover {
-  background-color: var(--color-primary-hover);
-}
-
-.button[data-variant='secondary'] {
-  border-color: var(--color-border);
-  background-color: var(--color-surface);
-  color: var(--color-text);
-}
-
-.button[data-variant='secondary']:hover {
-  border-color: var(--color-text-muted);
+  background-color: var(--color-key-main-hover);
 }
 
 .button[data-variant='danger'] {
-  background-color: var(--color-danger);
-  color: var(--color-danger-contrast);
+  background-color: var(--color-key-danger);
+  box-shadow: var(--shadow-key-danger);
+  color: var(--color-key-danger-text);
 }
 
 .button[data-variant='danger']:hover {
-  background-color: var(--color-danger-hover);
+  background-color: var(--color-key-danger-hover);
 }
 
-.button[data-disabled] {
-  cursor: not-allowed;
-  opacity: var(--opacity-dim);
+.button[data-variant='quiet'] {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.button[data-variant='quiet']:hover {
+  background-color: var(--color-raised);
+}
+
+/* The key goes down into its own edge. */
+.button:active,
+.button[data-variant]:active {
+  box-shadow: none;
+  translate: var(--travel-key) var(--travel-key);
+}
+
+.button[data-variant='quiet']:active {
+  translate: none;
+}
+
+.button[data-disabled],
+.button[data-variant][data-disabled] {
+  box-shadow: none;
+  opacity: var(--opacity-disabled);
+  pointer-events: none;
 }

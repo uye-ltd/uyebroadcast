@@ -1,0 +1,126 @@
+.block,
+.gap {
+  position: absolute;
+  top: calc(var(--start) * var(--hour) / 60);
+  right: 0;
+  left: 0;
+  height: calc(var(--minutes) * var(--hour) / 60 - var(--space-0));
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0);
+  overflow: hidden;
+  padding: var(--space-1) var(--space-2);
+  border-left: 5px solid var(--stripe);
+  background-color: var(--fill);
+}
+
+.block:hover {
+  outline: 1px solid var(--color-hover);
+}
+
+.block[data-phase='past'] {
+  color: var(--color-text-muted);
+}
+
+.block[data-phase='live'] {
+  outline: 2px solid var(--color-text);
+}
+
+.block[data-detail='line'] {
+  justify-content: center;
+  padding-block: 0;
+}
+
+/* The now-line passes between the ground of a block and its text. */
+.line,
+.episode,
+.tracks,
+.plate {
+  position: relative;
+  z-index: var(--z-over-now-line);
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  line-height: var(--line-height-tight);
+}
+
+/* Too low for a line of text: the color stays, the words are in the title and for screen readers. */
+.block[data-detail='bar'] .line {
+  opacity: 0;
+}
+
+.time {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: var(--font-size-sm);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-display);
+}
+
+/* A hard start is nailed to the clock: its time is printed on a plate. */
+.time[data-hard='true'] {
+  padding: 0 var(--space-1);
+  background-color: var(--color-text);
+  color: var(--color-bg);
+}
+
+.block[data-phase='past'] .time[data-hard='true'] {
+  background-color: var(--color-text-muted);
+}
+
+.title {
+  overflow: hidden;
+  font-weight: var(--weight-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.marks {
+  display: flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-2);
+  margin-left: auto;
+  color: var(--color-warning);
+}
+
+.mark {
+  display: flex;
+}
+
+.episode,
+.tracks {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tracks {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gap {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-danger);
+  background: var(--color-gap);
+}
+
+.plate {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  background-color: var(--color-bg);
+}

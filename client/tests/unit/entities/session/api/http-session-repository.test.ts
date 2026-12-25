@@ -38,6 +38,14 @@ describe('createHttpSessionRepository', () => {
     await expect(repository.me()).resolves.toEqual({ status: expected });
   });
 
+  it('signs out at the gateway', async () => {
+    server.use(...createHandlers(BASE_URL));
+
+    await repository.signOut();
+
+    await expect(repository.me()).resolves.toEqual({ status: 'anonymous' });
+  });
+
   it('throws other failures', async () => {
     answer(500);
 

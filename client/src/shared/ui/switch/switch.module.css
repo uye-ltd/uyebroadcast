@@ -1,0 +1,46 @@
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  min-height: var(--size-control-sm);
+  cursor: pointer;
+}
+
+/* A slot with a square key in it, as on the volume of the public radio. */
+.track {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 2.25rem;
+  height: 1.125rem;
+  padding: var(--space-hair);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+}
+
+.label:hover .track {
+  border-color: var(--color-text);
+}
+
+.track[data-checked] {
+  background-color: var(--color-key-main-edge);
+}
+
+.thumb {
+  width: 1rem;
+  height: 100%;
+  background-color: var(--color-border-strong);
+  transition: translate var(--duration-fast) ease-out;
+}
+
+.thumb[data-checked] {
+  background-color: var(--color-text);
+  translate: 1rem;
+}
+
+.label:has([data-disabled]) {
+  opacity: var(--opacity-disabled);
+  pointer-events: none;
+}

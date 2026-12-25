@@ -1,0 +1,87 @@
+.root {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.numbers {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.total {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-display);
+}
+
+.slot {
+  color: var(--color-text-muted);
+}
+
+.verdict {
+  font-size: var(--font-size-sm);
+}
+
+/* The track is as long as the slot or the total, whichever is longer. */
+.track {
+  position: relative;
+  display: flex;
+  height: 0.75rem;
+  background-color: var(--color-raised);
+}
+
+.filled {
+  width: var(--filled);
+  background-color: var(--color-text);
+}
+
+.rest {
+  flex: 1;
+}
+
+.root[data-fit='short'] .rest {
+  background: var(--color-gap);
+}
+
+.root[data-fit='short'] .verdict {
+  color: var(--color-danger);
+}
+
+.root[data-fit='noise'] .rest {
+  background: var(--color-noise);
+}
+
+.root[data-fit='noise'] .verdict {
+  color: var(--color-warning);
+}
+
+.root[data-fit='full'] .verdict {
+  color: var(--color-ok);
+}
+
+.root[data-fit='full'] .rest,
+.root[data-fit='over'] .rest {
+  background-color: var(--color-key-main-edge);
+}
+
+.root[data-fit='over'] .verdict {
+  color: var(--color-info);
+}
+
+/* Where the slot ends. */
+.end {
+  position: absolute;
+  top: -0.1875rem;
+  bottom: -0.1875rem;
+  left: calc(var(--slot) - 2px);
+  width: 2px;
+  background-color: var(--color-hover);
+}

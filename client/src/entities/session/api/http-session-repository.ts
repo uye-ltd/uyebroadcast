@@ -1,9 +1,10 @@
 import { isApiError, meProfile } from '@/shared/api';
 import type { ApiClient } from '@/shared/api';
+import { AUTH_PATHS } from '@/shared/config';
 
 import type { SessionRepository } from '../model/repository';
 
-/** Session repository backed by `/api/v1/me`; the session itself is a cookie of the gateway. */
+/** Session repository backed by `/api/v1/me`; the session itself is a cookie of the gateway, which also ends it. */
 export function createHttpSessionRepository(client: ApiClient): SessionRepository {
   return {
     me: async () => {
@@ -19,6 +20,9 @@ export function createHttpSessionRepository(client: ApiClient): SessionRepositor
         }
         throw error;
       }
+    },
+    signOut: async () => {
+      await client.post({ url: AUTH_PATHS.signOut, throwOnError: true });
     },
   };
 }

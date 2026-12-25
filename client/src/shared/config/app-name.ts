@@ -1,2 +1,2 @@
-/** Application name shown in the document title, the home page, and `index.html`. */
+/** Application name shown in the document title, the application frame, and `index.html`. */
 export const APP_NAME = 'uyecast';

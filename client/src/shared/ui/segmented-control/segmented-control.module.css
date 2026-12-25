@@ -1,0 +1,46 @@
+.bank {
+  display: inline-flex;
+  gap: var(--space-hair);
+  width: fit-content;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-key-edge);
+  box-shadow: var(--shadow-key);
+}
+
+/* Keys of one bank hold each other: pressing one lets the previous one up. */
+.key {
+  display: inline-flex;
+  align-items: center;
+  height: var(--size-control);
+  padding: 0 var(--space-3);
+  border: none;
+  background-color: var(--color-key);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--font-size-sm);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-display);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.key[data-size='sm'] {
+  height: var(--size-control-sm);
+  padding: 0 var(--space-2);
+}
+
+.key:hover {
+  background-color: var(--color-key-hover);
+  color: var(--color-hover);
+}
+
+.key[data-checked] {
+  background-color: var(--color-text);
+  color: var(--color-bg);
+}
+
+.key:focus-visible {
+  z-index: var(--z-raised);
+}

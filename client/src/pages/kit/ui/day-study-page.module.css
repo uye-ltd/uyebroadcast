@@ -1,0 +1,122 @@
+.day {
+  --ruler: 4rem;
+  --head: 2.5rem;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--ruler) repeat(var(--columns), minmax(12rem, 1fr));
+  column-gap: var(--space-2);
+  min-width: calc(var(--ruler) + var(--columns) * 12.5rem);
+}
+
+.corner,
+.channel {
+  position: sticky;
+  z-index: var(--z-sticky);
+  top: var(--size-bar);
+  background-color: var(--color-bg);
+}
+
+.channel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  height: var(--head);
+  border-bottom: 3px solid var(--channel);
+}
+
+.name {
+  font-size: var(--font-size-lg);
+}
+
+/* The hours stay in sight when there are more channels than fit. */
+.corner,
+.ruler {
+  position: sticky;
+  z-index: var(--z-sticky-side);
+  left: 0;
+  background-color: var(--color-bg);
+}
+
+.corner {
+  z-index: var(--z-sticky-corner);
+}
+
+.column {
+  position: relative;
+}
+
+.ruler,
+.column {
+  height: calc(var(--hour) * 24);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The keyboard: hours are keys, long and short as in an octave. */
+.hour {
+  position: relative;
+  height: calc(var(--hour) - var(--space-0));
+  margin-bottom: var(--space-0);
+  padding: var(--space-1) var(--space-2);
+  background-color: var(--color-key-main);
+  color: var(--color-key-main-text);
+  font-family: var(--font-display);
+  font-size: var(--font-size-sm);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-display);
+  line-height: 1;
+}
+
+.hour[data-short] {
+  width: 74%;
+  background-color: var(--color-key);
+  color: var(--color-text);
+}
+
+/* Hours that are over have been played: their keys are dim. */
+.hour[data-played] {
+  background-color: var(--color-key-main-played);
+}
+
+.hour[data-short][data-played] {
+  background-color: var(--color-key-edge);
+  color: var(--color-text-muted);
+}
+
+.now {
+  position: absolute;
+  z-index: var(--z-now-line);
+  right: 0;
+  left: 0;
+  top: calc(var(--head) + var(--now) * var(--hour) / 60);
+  height: 2px;
+  background-color: var(--color-live);
+  box-shadow: var(--shadow-now-line);
+  pointer-events: none;
+}
+
+@media (width < 48rem) {
+  .corner,
+  .channel {
+    top: 0;
+  }
+}
+
+.nowTime {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--ruler);
+  padding: var(--space-0) var(--space-2);
+  background-color: var(--color-key-danger);
+  color: var(--color-key-danger-text);
+  font-family: var(--font-display);
+  font-size: var(--font-size-sm);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-display);
+  line-height: 1.2;
+  translate: 0 -50%;
+}

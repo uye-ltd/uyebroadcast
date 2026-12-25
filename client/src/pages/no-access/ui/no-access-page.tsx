@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 
-import styles from './no-access-page.module.css';
+import { CenteredScreen } from '@/shared/ui';
 
 /** Shown to a signed-in account without access. */
 export function NoAccessPage(): ReactNode {
   return (
-    <section className={styles.page}>
-      <h1 className={styles.title}>No access</h1>
-      <p>Your account has no access to this application.</p>
-    </section>
+    <CenteredScreen>
+      <h1>No access</h1>
+      <p>Your account is not an editor of this station. Ask an administrator for the role.</p>
+    </CenteredScreen>
   );
 }

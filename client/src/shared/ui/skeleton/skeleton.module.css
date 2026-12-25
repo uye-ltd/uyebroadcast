@@ -1,0 +1,16 @@
+.root {
+  display: grid;
+  gap: var(--space-hair);
+}
+
+.row {
+  height: var(--size-row);
+  background-color: var(--color-surface);
+  animation: fade 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes fade {
+  to {
+    background-color: var(--color-raised);
+  }
+}

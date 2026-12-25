@@ -1,0 +1,39 @@
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  min-height: var(--size-control-sm);
+  cursor: pointer;
+}
+
+.box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+}
+
+.label:hover .box {
+  border-color: var(--color-text);
+}
+
+.box[data-checked] {
+  border-color: var(--color-text);
+  background-color: var(--color-text);
+  color: var(--color-bg);
+}
+
+.label:has([data-disabled]) {
+  opacity: var(--opacity-disabled);
+  pointer-events: none;
+}
+
+.indicator {
+  display: grid;
+}

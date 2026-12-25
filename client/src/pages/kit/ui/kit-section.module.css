@@ -1,0 +1,17 @@
+.section {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--font-size-lg);
+}
+
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-4);
+}

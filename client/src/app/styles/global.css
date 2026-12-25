@@ -6,21 +6,50 @@
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
+html {
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
+  font-size: 100%;
+  scrollbar-color: var(--color-key) var(--color-bg);
+}
+
+body {
+  margin: 0;
   font-size: var(--font-size-md);
+  font-variant-numeric: tabular-nums;
   line-height: var(--line-height);
   -webkit-font-smoothing: antialiased;
 }
 
+/* Popups are portalled next to it and always paint above. */
+#root {
+  isolation: isolate;
+}
+
 h1,
 h2,
-h3,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-display);
+  line-height: var(--line-height-tight);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--font-size-2xl);
+}
+
 p {
   margin: 0;
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-text);
+  color: var(--color-bg);
 }
 
 :focus-visible {

@@ -1,0 +1,47 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height);
+  white-space: nowrap;
+}
+
+.lamp {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  background-color: currentcolor;
+}
+
+.badge[data-tone='neutral'] .lamp {
+  border: 1px solid currentcolor;
+  background-color: transparent;
+}
+
+.badge[data-tone='ok'] {
+  color: var(--color-ok);
+}
+
+.badge[data-tone='warning'] {
+  color: var(--color-warning);
+}
+
+.badge[data-tone='danger'] {
+  color: var(--color-danger);
+}
+
+.badge[data-tone='info'] {
+  color: var(--color-info);
+}
+
+.badge[data-tone='live'] {
+  color: var(--color-text);
+  font-weight: var(--weight-strong);
+}
+
+.badge[data-tone='live'] .lamp {
+  border-radius: var(--radius-full);
+  background-color: var(--color-live);
+}

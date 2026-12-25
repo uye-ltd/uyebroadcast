@@ -46,7 +46,7 @@ pnpm deps:audit                  # audit production dependencies
 
 ## Architecture
 
-Read `docs/architecture.md`. Layers, top to bottom: `app`, `pages`, `widgets`, `features`, `entities`, `shared`. A layer imports only the layers below it, through their public API.
+Read `docs/architecture.md`. Before any visual work read `docs/design-system.md`: principles, tokens, the component inventory, and the concept of the 24-hour grid. Layers, top to bottom: `app`, `pages`, `widgets`, `features`, `entities`, `shared`. A layer imports only the layers below it, through their public API.
 
 ## nginx image
 

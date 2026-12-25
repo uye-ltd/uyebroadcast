@@ -4,7 +4,610 @@ export type ClientOptions = {
   baseUrl: `${string}://${string}` | (string & {});
 };
 
+/**
+ * Body_covers-upload
+ */
+export type BodyCoversUpload = {
+  /**
+   * File
+   */
+  file: Blob | File;
+};
+
+export type ChannelColor = 'blue' | 'red';
+
+/**
+ * ChannelIn
+ *
+ * The fields of a channel; without a slug one is derived from the title or kept.
+ */
+export type ChannelIn = {
+  color: ChannelColor;
+  /**
+   * Crossfade Seconds
+   */
+  crossfade_seconds?: number;
+  slug?: Slug | null;
+  /**
+   * Sort Order
+   */
+  sort_order?: number;
+  /**
+   * Tags
+   */
+  tags?: Array<Tag>;
+  title: Title;
+};
+
+/**
+ * ChannelList
+ *
+ * Channels in their order.
+ */
+export type ChannelList = {
+  /**
+   * Items
+   */
+  items: Array<ChannelOut>;
+};
+
+/**
+ * ChannelOut
+ *
+ * A channel; `crossfade` is what the channel list message carries.
+ */
+export type ChannelOut = {
+  /**
+   * Archived At
+   */
+  archived_at: string | null;
+  color: ChannelColor;
+  /**
+   * Crossfade
+   */
+  crossfade: boolean;
+  /**
+   * Crossfade Seconds
+   */
+  crossfade_seconds: number;
+  /**
+   * Id
+   */
+  id: number;
+  /**
+   * Slug
+   */
+  slug: string;
+  /**
+   * Sort Order
+   */
+  sort_order: number;
+  /**
+   * Tags
+   */
+  tags: Array<string>;
+  /**
+   * Title
+   */
+  title: string;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * ChannelRulesOut
+ *
+ * The seven weekdays of the template and the special dates.
+ */
+export type ChannelRulesOut = {
+  /**
+   * Dates
+   */
+  dates: Array<DayRulesOut>;
+  /**
+   * Weekdays
+   */
+  weekdays: Array<DayRulesOut>;
+};
+
+/**
+ * ChannelUpdate
+ *
+ * New fields of a channel at the version they were read.
+ */
+export type ChannelUpdate = {
+  color: ChannelColor;
+  /**
+   * Crossfade Seconds
+   */
+  crossfade_seconds?: number;
+  slug?: Slug | null;
+  /**
+   * Sort Order
+   */
+  sort_order?: number;
+  /**
+   * Tags
+   */
+  tags?: Array<Tag>;
+  title: Title;
+  version: Version;
+};
+
+export type Color = string;
+
+/**
+ * CopyTarget
+ *
+ * A weekday to overwrite, at the version it was read.
+ */
+export type CopyTarget = {
+  /**
+   * Version
+   */
+  version: number;
+  /**
+   * Weekday
+   */
+  weekday: number;
+};
+
+/**
+ * CopyWeekdayIn
+ *
+ * The version of the source and the weekdays to overwrite.
+ */
+export type CopyWeekdayIn = {
+  /**
+   * Targets
+   */
+  targets: Array<CopyTarget>;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * CoverOut
+ *
+ * A stored cover.
+ */
+export type CoverOut = {
+  /**
+   * Height
+   */
+  height: number;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Width
+   */
+  width: number;
+};
+
+/**
+ * DayIn
+ *
+ * All windows of a day at the version it was read (0 for a weekday never saved).
+ */
+export type DayIn = {
+  /**
+   * Version
+   */
+  version: number;
+  /**
+   * Windows
+   */
+  windows: Array<WindowIo>;
+};
+
+/**
+ * DayRulesOut
+ *
+ * The rules of a weekday (0 is Monday) or of a special date.
+ */
+export type DayRulesOut = {
+  /**
+   * Date
+   */
+  date: string | null;
+  /**
+   * Gaps
+   */
+  gaps: Array<GapOut>;
+  /**
+   * Version
+   */
+  version: number;
+  /**
+   * Warnings
+   */
+  warnings: Array<RuleWarningOut>;
+  /**
+   * Weekday
+   */
+  weekday: number | null;
+  /**
+   * Windows
+   */
+  windows: Array<WindowIo>;
+};
+
+export type Description = string;
+
 export type Duration = number;
+
+/**
+ * EpisodeChangeOut
+ *
+ * A changed episode: `demoted` when the change returned a ready episode to draft.
+ */
+export type EpisodeChangeOut = {
+  /**
+   * Can Be Ready
+   */
+  can_be_ready: boolean;
+  /**
+   * Cover Id
+   */
+  cover_id: string | null;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Demoted
+   */
+  demoted: boolean;
+  /**
+   * Description
+   */
+  description: string;
+  fit: Fit;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Incomplete Release
+   */
+  incomplete_release: boolean;
+  /**
+   * Number
+   */
+  number: number;
+  /**
+   * Programme Id
+   */
+  programme_id: string;
+  /**
+   * Programme Title
+   */
+  programme_title: string;
+  /**
+   * Repeats
+   */
+  repeats: Array<RepeatOut>;
+  /**
+   * Slot Ms
+   */
+  slot_ms: number;
+  status: Status;
+  /**
+   * Title
+   */
+  title: string | null;
+  /**
+   * Total Ms
+   */
+  total_ms: number;
+  /**
+   * Tracks
+   */
+  tracks: Array<EpisodeTrackOut>;
+  /**
+   * Updated At
+   */
+  updated_at: string;
+  /**
+   * Updated By
+   */
+  updated_by: string;
+  /**
+   * Version
+   */
+  version: number;
+  /**
+   * Without Duration Positions
+   */
+  without_duration_positions: Array<number>;
+};
+
+/**
+ * EpisodeIn
+ *
+ * A new episode.
+ */
+export type EpisodeIn = {
+  /**
+   * Cover Id
+   */
+  cover_id?: string | null;
+  description?: Description;
+  number?: Number | null;
+  /**
+   * Programme Id
+   */
+  programme_id: string;
+  title?: OptionalTitle | null;
+};
+
+/**
+ * EpisodeOut
+ *
+ * An episode with its tracks and what keeps it from being ready.
+ */
+export type EpisodeOut = {
+  /**
+   * Can Be Ready
+   */
+  can_be_ready: boolean;
+  /**
+   * Cover Id
+   */
+  cover_id: string | null;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Description
+   */
+  description: string;
+  fit: Fit;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Number
+   */
+  number: number;
+  /**
+   * Programme Id
+   */
+  programme_id: string;
+  /**
+   * Programme Title
+   */
+  programme_title: string;
+  /**
+   * Repeats
+   */
+  repeats: Array<RepeatOut>;
+  /**
+   * Slot Ms
+   */
+  slot_ms: number;
+  status: Status;
+  /**
+   * Title
+   */
+  title: string | null;
+  /**
+   * Total Ms
+   */
+  total_ms: number;
+  /**
+   * Tracks
+   */
+  tracks: Array<EpisodeTrackOut>;
+  /**
+   * Updated At
+   */
+  updated_at: string;
+  /**
+   * Updated By
+   */
+  updated_by: string;
+  /**
+   * Version
+   */
+  version: number;
+  /**
+   * Without Duration Positions
+   */
+  without_duration_positions: Array<number>;
+};
+
+/**
+ * EpisodePage
+ *
+ * One page of episodes.
+ */
+export type EpisodePage = {
+  /**
+   * Items
+   */
+  items: Array<EpisodeSummaryOut>;
+  /**
+   * Next Cursor
+   */
+  next_cursor: string | null;
+};
+
+/**
+ * EpisodeRefOut
+ *
+ * Another episode that uses a track.
+ */
+export type EpisodeRefOut = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Number
+   */
+  number: number;
+  /**
+   * Programme Id
+   */
+  programme_id: string;
+  /**
+   * Programme Title
+   */
+  programme_title: string;
+  status: Status;
+  /**
+   * Title
+   */
+  title: string | null;
+};
+
+/**
+ * EpisodeSummaryOut
+ *
+ * An episode in a list.
+ */
+export type EpisodeSummaryOut = {
+  /**
+   * Cover Id
+   */
+  cover_id: string | null;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Description
+   */
+  description: string;
+  fit: Fit;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Number
+   */
+  number: number;
+  /**
+   * Programme Id
+   */
+  programme_id: string;
+  /**
+   * Programme Title
+   */
+  programme_title: string;
+  /**
+   * Slot Ms
+   */
+  slot_ms: number;
+  status: Status;
+  /**
+   * Title
+   */
+  title: string | null;
+  /**
+   * Total Ms
+   */
+  total_ms: number;
+  /**
+   * Track Count
+   */
+  track_count: number;
+  /**
+   * Updated At
+   */
+  updated_at: string;
+  /**
+   * Updated By
+   */
+  updated_by: string;
+  /**
+   * Version
+   */
+  version: number;
+  /**
+   * Without Duration
+   */
+  without_duration: number;
+};
+
+/**
+ * EpisodeTrackOut
+ *
+ * A position of an episode with the stored copy of its track.
+ */
+export type EpisodeTrackOut = {
+  /**
+   * Artists
+   */
+  artists: Array<string>;
+  /**
+   * Cover Url
+   */
+  cover_url: string | null;
+  /**
+   * Duration Ms
+   */
+  duration_ms: number | null;
+  /**
+   * Isrc
+   */
+  isrc: string | null;
+  /**
+   * Key
+   */
+  key: string;
+  /**
+   * Label
+   */
+  label: string | null;
+  /**
+   * Playable
+   */
+  playable: boolean;
+  /**
+   * Position
+   */
+  position: number;
+  /**
+   * Release Title
+   */
+  release_title: string | null;
+  /**
+   * Title
+   */
+  title: string;
+  /**
+   * Year
+   */
+  year: number | null;
+};
+
+/**
+ * EpisodeUpdate
+ *
+ * New fields of an episode at the version they were read.
+ */
+export type EpisodeUpdate = {
+  /**
+   * Cover Id
+   */
+  cover_id?: string | null;
+  description?: Description;
+  number: Number;
+  status: Status;
+  title?: OptionalTitle | null;
+  version: Version;
+};
 
 export type FacetKind = 'tag' | 'label';
 
@@ -41,6 +644,24 @@ export type FacetOut = {
   tracks: number;
 };
 
+export type Fit = 'ok' | 'short_with_noise' | 'too_short';
+
+/**
+ * GapOut
+ *
+ * Uncovered minutes of a day.
+ */
+export type GapOut = {
+  /**
+   * End Minute
+   */
+  end_minute: number;
+  /**
+   * Start Minute
+   */
+  start_minute: number;
+};
+
 /**
  * Me
  *
@@ -56,6 +677,35 @@ export type Me = {
    */
   username: string | null;
 };
+
+export type Minute = number;
+
+export type Number = number;
+
+/**
+ * OptionIO
+ *
+ * A programme of a window.
+ */
+export type OptionIo = {
+  pick: Pick;
+  /**
+   * Programme Id
+   */
+  programme_id: string;
+  /**
+   * Rest Days
+   */
+  rest_days?: number;
+  /**
+   * Weight
+   */
+  weight: number;
+};
+
+export type OptionalTitle = string;
+
+export type Pick = 'random' | 'in_order' | 'newest';
 
 /**
  * Problem
@@ -97,6 +747,167 @@ export type Problem = {
    * Type
    */
   type?: string;
+};
+
+/**
+ * ProgrammeChangeOut
+ *
+ * A changed programme with the numbers of the episodes that returned to draft.
+ */
+export type ProgrammeChangeOut = {
+  /**
+   * Archived At
+   */
+  archived_at: string | null;
+  /**
+   * Color
+   */
+  color: string;
+  /**
+   * Cover Id
+   */
+  cover_id: string | null;
+  /**
+   * Demoted Episodes
+   */
+  demoted_episodes: Array<number>;
+  /**
+   * Description
+   */
+  description: string;
+  /**
+   * Duration Minutes
+   */
+  duration_minutes: number;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Next Episode Number
+   */
+  next_episode_number: number;
+  /**
+   * Slug
+   */
+  slug: string;
+  start_mode: StartMode;
+  /**
+   * Title
+   */
+  title: string;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * ProgrammeIn
+ *
+ * The fields of a programme; without a slug one is derived from the title or kept.
+ */
+export type ProgrammeIn = {
+  color: Color;
+  /**
+   * Cover Id
+   */
+  cover_id?: string | null;
+  description?: Description;
+  /**
+   * Duration Minutes
+   */
+  duration_minutes: number;
+  slug?: Slug | null;
+  start_mode?: StartMode;
+  title: Title;
+};
+
+/**
+ * ProgrammeOut
+ *
+ * A programme.
+ */
+export type ProgrammeOut = {
+  /**
+   * Archived At
+   */
+  archived_at: string | null;
+  /**
+   * Color
+   */
+  color: string;
+  /**
+   * Cover Id
+   */
+  cover_id: string | null;
+  /**
+   * Description
+   */
+  description: string;
+  /**
+   * Duration Minutes
+   */
+  duration_minutes: number;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Next Episode Number
+   */
+  next_episode_number: number;
+  /**
+   * Slug
+   */
+  slug: string;
+  start_mode: StartMode;
+  /**
+   * Title
+   */
+  title: string;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * ProgrammePage
+ *
+ * One page of programmes.
+ */
+export type ProgrammePage = {
+  /**
+   * Items
+   */
+  items: Array<ProgrammeOut>;
+  /**
+   * Next Cursor
+   */
+  next_cursor: string | null;
+};
+
+/**
+ * ProgrammeUpdate
+ *
+ * New fields of a programme at the version they were read.
+ */
+export type ProgrammeUpdate = {
+  color: Color;
+  /**
+   * Cover Id
+   */
+  cover_id?: string | null;
+  description?: Description;
+  /**
+   * Duration Minutes
+   */
+  duration_minutes: number;
+  slug?: Slug | null;
+  start_mode?: StartMode;
+  title: Title;
+  version: Version;
 };
 
 /**
@@ -170,6 +981,20 @@ export type ReleaseDetailOut = {
    * Year
    */
   year: number | null;
+};
+
+/**
+ * ReleaseIn
+ *
+ * A release to append.
+ */
+export type ReleaseIn = {
+  /**
+   * Release Key
+   */
+  release_key: string;
+  source: Source;
+  version: Version;
 };
 
 /**
@@ -278,9 +1103,66 @@ export type ReleaseTrackOut = {
   track_number: number | null;
 };
 
+/**
+ * RepeatOut
+ *
+ * A track listed more than once.
+ */
+export type RepeatOut = {
+  /**
+   * Key
+   */
+  key: string;
+  /**
+   * Positions
+   */
+  positions: Array<number>;
+};
+
+/**
+ * RuleWarningOut
+ *
+ * An option that may leave its window empty.
+ */
+export type RuleWarningOut = {
+  code: WarningCode;
+  /**
+   * Programme Id
+   */
+  programme_id: string;
+  /**
+   * Start Minute
+   */
+  start_minute: number;
+};
+
+export type Slug = string;
+
 export type Source = 'spotify' | 'bandcamp';
 
+/**
+ * SpecialDateIn
+ *
+ * How a new special date starts.
+ */
+export type SpecialDateIn = {
+  /**
+   * Copy Template
+   */
+  copy_template?: boolean;
+};
+
+export type StartMode = 'soft' | 'hard';
+
+export type Status = 'draft' | 'ready';
+
+export type Tag = string;
+
 export type Text = string;
+
+export type Title = string;
+
+export type TrackKey = string;
 
 /**
  * TrackOut
@@ -348,6 +1230,65 @@ export type TrackPage = {
    * Next Cursor
    */
   next_cursor: string | null;
+};
+
+/**
+ * TracklistIn
+ *
+ * The ordered keys of the whole tracklist.
+ */
+export type TracklistIn = {
+  /**
+   * Keys
+   */
+  keys: Array<TrackKey>;
+  version: Version;
+};
+
+/**
+ * UsageList
+ *
+ * The tracks of an episode that other episodes use.
+ */
+export type UsageList = {
+  /**
+   * Items
+   */
+  items: Array<UsageOut>;
+};
+
+/**
+ * UsageOut
+ *
+ * A track of the episode and the other episodes that use it.
+ */
+export type UsageOut = {
+  /**
+   * Episodes
+   */
+  episodes: Array<EpisodeRefOut>;
+  /**
+   * Key
+   */
+  key: string;
+};
+
+export type Version = number;
+
+export type WarningCode = 'programme_archived' | 'no_ready_episodes';
+
+/**
+ * WindowIO
+ *
+ * A window in minutes from midnight UTC.
+ */
+export type WindowIo = {
+  end_minute: Minute;
+  /**
+   * Options
+   */
+  options: Array<OptionIo>;
+  start_minute: Minute;
 };
 
 export type Year = number;
@@ -659,6 +1600,1252 @@ export type CatalogueTracksResponses = {
 
 export type CatalogueTracksResponse = CatalogueTracksResponses[keyof CatalogueTracksResponses];
 
+export type ChannelsListData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Archived
+     */
+    archived?: boolean | null;
+  };
+  url: '/api/v1/channels';
+};
+
+export type ChannelsListErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ChannelsListError = ChannelsListErrors[keyof ChannelsListErrors];
+
+export type ChannelsListResponses = {
+  /**
+   * Successful Response
+   */
+  200: ChannelList;
+};
+
+export type ChannelsListResponse = ChannelsListResponses[keyof ChannelsListResponses];
+
+export type ChannelsCreateData = {
+  body: ChannelIn;
+  path?: never;
+  query?: never;
+  url: '/api/v1/channels';
+};
+
+export type ChannelsCreateErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ChannelsCreateError = ChannelsCreateErrors[keyof ChannelsCreateErrors];
+
+export type ChannelsCreateResponses = {
+  /**
+   * Successful Response
+   */
+  201: ChannelOut;
+};
+
+export type ChannelsCreateResponse = ChannelsCreateResponses[keyof ChannelsCreateResponses];
+
+export type ChannelsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}';
+};
+
+export type ChannelsGetErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ChannelsGetError = ChannelsGetErrors[keyof ChannelsGetErrors];
+
+export type ChannelsGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ChannelOut;
+};
+
+export type ChannelsGetResponse = ChannelsGetResponses[keyof ChannelsGetResponses];
+
+export type ChannelsUpdateData = {
+  body: ChannelUpdate;
+  path: {
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}';
+};
+
+export type ChannelsUpdateErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ChannelsUpdateError = ChannelsUpdateErrors[keyof ChannelsUpdateErrors];
+
+export type ChannelsUpdateResponses = {
+  /**
+   * Successful Response
+   */
+  200: ChannelOut;
+};
+
+export type ChannelsUpdateResponse = ChannelsUpdateResponses[keyof ChannelsUpdateResponses];
+
+export type ChannelsArchiveData = {
+  body?: never;
+  path: {
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/archive';
+};
+
+export type ChannelsArchiveErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ChannelsArchiveError = ChannelsArchiveErrors[keyof ChannelsArchiveErrors];
+
+export type ChannelsArchiveResponses = {
+  /**
+   * Successful Response
+   */
+  200: ChannelOut;
+};
+
+export type ChannelsArchiveResponse = ChannelsArchiveResponses[keyof ChannelsArchiveResponses];
+
+export type ChannelsDeleteDateData = {
+  body?: never;
+  path: {
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * On
+     */
+    on: string;
+  };
+  query: {
+    version: Version;
+  };
+  url: '/api/v1/channels/{channel_id}/dates/{on}';
+};
+
+export type ChannelsDeleteDateErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ChannelsDeleteDateError = ChannelsDeleteDateErrors[keyof ChannelsDeleteDateErrors];
+
+export type ChannelsDeleteDateResponses = {
+  /**
+   * Successful Response
+   */
+  204: void;
+};
+
+export type ChannelsDeleteDateResponse =
+  ChannelsDeleteDateResponses[keyof ChannelsDeleteDateResponses];
+
+export type ChannelsCreateDateData = {
+  body: SpecialDateIn;
+  path: {
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * On
+     */
+    on: string;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/dates/{on}';
+};
+
+export type ChannelsCreateDateErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ChannelsCreateDateError = ChannelsCreateDateErrors[keyof ChannelsCreateDateErrors];
+
+export type ChannelsCreateDateResponses = {
+  /**
+   * Successful Response
+   */
+  201: DayRulesOut;
+};
+
+export type ChannelsCreateDateResponse =
+  ChannelsCreateDateResponses[keyof ChannelsCreateDateResponses];
+
+export type ChannelsReplaceDateData = {
+  body: DayIn;
+  path: {
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * On
+     */
+    on: string;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/dates/{on}';
+};
+
+export type ChannelsReplaceDateErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ChannelsReplaceDateError = ChannelsReplaceDateErrors[keyof ChannelsReplaceDateErrors];
+
+export type ChannelsReplaceDateResponses = {
+  /**
+   * Successful Response
+   */
+  200: DayRulesOut;
+};
+
+export type ChannelsReplaceDateResponse =
+  ChannelsReplaceDateResponses[keyof ChannelsReplaceDateResponses];
+
+export type ChannelsRulesData = {
+  body?: never;
+  path: {
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+  };
+  query?: {
+    /**
+     * Since
+     */
+    since?: string | null;
+  };
+  url: '/api/v1/channels/{channel_id}/rules';
+};
+
+export type ChannelsRulesErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ChannelsRulesError = ChannelsRulesErrors[keyof ChannelsRulesErrors];
+
+export type ChannelsRulesResponses = {
+  /**
+   * Successful Response
+   */
+  200: ChannelRulesOut;
+};
+
+export type ChannelsRulesResponse = ChannelsRulesResponses[keyof ChannelsRulesResponses];
+
+export type ChannelsUnarchiveData = {
+  body?: never;
+  path: {
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/unarchive';
+};
+
+export type ChannelsUnarchiveErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ChannelsUnarchiveError = ChannelsUnarchiveErrors[keyof ChannelsUnarchiveErrors];
+
+export type ChannelsUnarchiveResponses = {
+  /**
+   * Successful Response
+   */
+  200: ChannelOut;
+};
+
+export type ChannelsUnarchiveResponse =
+  ChannelsUnarchiveResponses[keyof ChannelsUnarchiveResponses];
+
+export type ChannelsReplaceWeekdayData = {
+  body: DayIn;
+  path: {
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * Weekday
+     */
+    weekday: number;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/weekdays/{weekday}';
+};
+
+export type ChannelsReplaceWeekdayErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ChannelsReplaceWeekdayError =
+  ChannelsReplaceWeekdayErrors[keyof ChannelsReplaceWeekdayErrors];
+
+export type ChannelsReplaceWeekdayResponses = {
+  /**
+   * Successful Response
+   */
+  200: DayRulesOut;
+};
+
+export type ChannelsReplaceWeekdayResponse =
+  ChannelsReplaceWeekdayResponses[keyof ChannelsReplaceWeekdayResponses];
+
+export type ChannelsCopyWeekdayData = {
+  body: CopyWeekdayIn;
+  path: {
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * Weekday
+     */
+    weekday: number;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/weekdays/{weekday}/copy';
+};
+
+export type ChannelsCopyWeekdayErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ChannelsCopyWeekdayError = ChannelsCopyWeekdayErrors[keyof ChannelsCopyWeekdayErrors];
+
+export type ChannelsCopyWeekdayResponses = {
+  /**
+   * Successful Response
+   */
+  200: ChannelRulesOut;
+};
+
+export type ChannelsCopyWeekdayResponse =
+  ChannelsCopyWeekdayResponses[keyof ChannelsCopyWeekdayResponses];
+
+export type CoversUploadData = {
+  body: BodyCoversUpload;
+  path?: never;
+  query?: never;
+  url: '/api/v1/covers';
+};
+
+export type CoversUploadErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Content Too Large
+   */
+  413: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type CoversUploadError = CoversUploadErrors[keyof CoversUploadErrors];
+
+export type CoversUploadResponses = {
+  /**
+   * Successful Response
+   */
+  201: CoverOut;
+};
+
+export type CoversUploadResponse = CoversUploadResponses[keyof CoversUploadResponses];
+
+export type CoversImageData = {
+  body?: never;
+  headers?: {
+    /**
+     * If-None-Match
+     */
+    'if-none-match'?: string | null;
+  };
+  path: {
+    /**
+     * Cover Id
+     */
+    cover_id: string;
+  };
+  query?: never;
+  url: '/api/v1/covers/{cover_id}/image';
+};
+
+export type CoversImageErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type CoversImageError = CoversImageErrors[keyof CoversImageErrors];
+
+export type CoversImageResponses = {
+  /**
+   * JPEG image
+   */
+  200: unknown;
+};
+
+export type CoversThumbnailData = {
+  body?: never;
+  headers?: {
+    /**
+     * If-None-Match
+     */
+    'if-none-match'?: string | null;
+  };
+  path: {
+    /**
+     * Cover Id
+     */
+    cover_id: string;
+  };
+  query?: never;
+  url: '/api/v1/covers/{cover_id}/thumbnail';
+};
+
+export type CoversThumbnailErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type CoversThumbnailError = CoversThumbnailErrors[keyof CoversThumbnailErrors];
+
+export type CoversThumbnailResponses = {
+  /**
+   * JPEG image
+   */
+  200: unknown;
+};
+
+export type EpisodesListData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Cursor
+     */
+    cursor?: string | null;
+    /**
+     * Limit
+     */
+    limit?: number;
+    /**
+     * Programme Id
+     */
+    programme_id?: string | null;
+    /**
+     * Status
+     */
+    status?: Status | null;
+    /**
+     * Q
+     */
+    q?: Text | null;
+  };
+  url: '/api/v1/episodes';
+};
+
+export type EpisodesListErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type EpisodesListError = EpisodesListErrors[keyof EpisodesListErrors];
+
+export type EpisodesListResponses = {
+  /**
+   * Successful Response
+   */
+  200: EpisodePage;
+};
+
+export type EpisodesListResponse = EpisodesListResponses[keyof EpisodesListResponses];
+
+export type EpisodesCreateData = {
+  body: EpisodeIn;
+  path?: never;
+  query?: never;
+  url: '/api/v1/episodes';
+};
+
+export type EpisodesCreateErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type EpisodesCreateError = EpisodesCreateErrors[keyof EpisodesCreateErrors];
+
+export type EpisodesCreateResponses = {
+  /**
+   * Successful Response
+   */
+  201: EpisodeOut;
+};
+
+export type EpisodesCreateResponse = EpisodesCreateResponses[keyof EpisodesCreateResponses];
+
+export type EpisodesDeleteData = {
+  body?: never;
+  path: {
+    /**
+     * Episode Id
+     */
+    episode_id: string;
+  };
+  query: {
+    version: Version;
+  };
+  url: '/api/v1/episodes/{episode_id}';
+};
+
+export type EpisodesDeleteErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type EpisodesDeleteError = EpisodesDeleteErrors[keyof EpisodesDeleteErrors];
+
+export type EpisodesDeleteResponses = {
+  /**
+   * Successful Response
+   */
+  204: void;
+};
+
+export type EpisodesDeleteResponse = EpisodesDeleteResponses[keyof EpisodesDeleteResponses];
+
+export type EpisodesGetData = {
+  body?: never;
+  path: {
+    /**
+     * Episode Id
+     */
+    episode_id: string;
+  };
+  query?: never;
+  url: '/api/v1/episodes/{episode_id}';
+};
+
+export type EpisodesGetErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type EpisodesGetError = EpisodesGetErrors[keyof EpisodesGetErrors];
+
+export type EpisodesGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: EpisodeOut;
+};
+
+export type EpisodesGetResponse = EpisodesGetResponses[keyof EpisodesGetResponses];
+
+export type EpisodesUpdateData = {
+  body: EpisodeUpdate;
+  path: {
+    /**
+     * Episode Id
+     */
+    episode_id: string;
+  };
+  query?: never;
+  url: '/api/v1/episodes/{episode_id}';
+};
+
+export type EpisodesUpdateErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type EpisodesUpdateError = EpisodesUpdateErrors[keyof EpisodesUpdateErrors];
+
+export type EpisodesUpdateResponses = {
+  /**
+   * Successful Response
+   */
+  200: EpisodeOut;
+};
+
+export type EpisodesUpdateResponse = EpisodesUpdateResponses[keyof EpisodesUpdateResponses];
+
+export type EpisodesAddReleaseData = {
+  body: ReleaseIn;
+  path: {
+    /**
+     * Episode Id
+     */
+    episode_id: string;
+  };
+  query?: never;
+  url: '/api/v1/episodes/{episode_id}/releases';
+};
+
+export type EpisodesAddReleaseErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type EpisodesAddReleaseError = EpisodesAddReleaseErrors[keyof EpisodesAddReleaseErrors];
+
+export type EpisodesAddReleaseResponses = {
+  /**
+   * Successful Response
+   */
+  200: EpisodeChangeOut;
+};
+
+export type EpisodesAddReleaseResponse =
+  EpisodesAddReleaseResponses[keyof EpisodesAddReleaseResponses];
+
+export type EpisodesReplaceTracksData = {
+  body: TracklistIn;
+  path: {
+    /**
+     * Episode Id
+     */
+    episode_id: string;
+  };
+  query?: never;
+  url: '/api/v1/episodes/{episode_id}/tracks';
+};
+
+export type EpisodesReplaceTracksErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type EpisodesReplaceTracksError =
+  EpisodesReplaceTracksErrors[keyof EpisodesReplaceTracksErrors];
+
+export type EpisodesReplaceTracksResponses = {
+  /**
+   * Successful Response
+   */
+  200: EpisodeChangeOut;
+};
+
+export type EpisodesReplaceTracksResponse =
+  EpisodesReplaceTracksResponses[keyof EpisodesReplaceTracksResponses];
+
+export type EpisodesUsageData = {
+  body?: never;
+  path: {
+    /**
+     * Episode Id
+     */
+    episode_id: string;
+  };
+  query?: never;
+  url: '/api/v1/episodes/{episode_id}/usage';
+};
+
+export type EpisodesUsageErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type EpisodesUsageError = EpisodesUsageErrors[keyof EpisodesUsageErrors];
+
+export type EpisodesUsageResponses = {
+  /**
+   * Successful Response
+   */
+  200: UsageList;
+};
+
+export type EpisodesUsageResponse = EpisodesUsageResponses[keyof EpisodesUsageResponses];
+
 export type MeProfileData = {
   body?: never;
   path?: never;
@@ -699,6 +2886,371 @@ export type MeProfileResponses = {
 };
 
 export type MeProfileResponse = MeProfileResponses[keyof MeProfileResponses];
+
+export type ProgrammesListData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Cursor
+     */
+    cursor?: string | null;
+    /**
+     * Limit
+     */
+    limit?: number;
+    /**
+     * Q
+     */
+    q?: Text | null;
+    /**
+     * Archived
+     */
+    archived?: boolean | null;
+  };
+  url: '/api/v1/programmes';
+};
+
+export type ProgrammesListErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ProgrammesListError = ProgrammesListErrors[keyof ProgrammesListErrors];
+
+export type ProgrammesListResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProgrammePage;
+};
+
+export type ProgrammesListResponse = ProgrammesListResponses[keyof ProgrammesListResponses];
+
+export type ProgrammesCreateData = {
+  body: ProgrammeIn;
+  path?: never;
+  query?: never;
+  url: '/api/v1/programmes';
+};
+
+export type ProgrammesCreateErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ProgrammesCreateError = ProgrammesCreateErrors[keyof ProgrammesCreateErrors];
+
+export type ProgrammesCreateResponses = {
+  /**
+   * Successful Response
+   */
+  201: ProgrammeOut;
+};
+
+export type ProgrammesCreateResponse = ProgrammesCreateResponses[keyof ProgrammesCreateResponses];
+
+export type ProgrammesDeleteData = {
+  body?: never;
+  path: {
+    /**
+     * Programme Id
+     */
+    programme_id: string;
+  };
+  query: {
+    version: Version;
+  };
+  url: '/api/v1/programmes/{programme_id}';
+};
+
+export type ProgrammesDeleteErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ProgrammesDeleteError = ProgrammesDeleteErrors[keyof ProgrammesDeleteErrors];
+
+export type ProgrammesDeleteResponses = {
+  /**
+   * Successful Response
+   */
+  204: void;
+};
+
+export type ProgrammesDeleteResponse = ProgrammesDeleteResponses[keyof ProgrammesDeleteResponses];
+
+export type ProgrammesGetData = {
+  body?: never;
+  path: {
+    /**
+     * Programme Id
+     */
+    programme_id: string;
+  };
+  query?: never;
+  url: '/api/v1/programmes/{programme_id}';
+};
+
+export type ProgrammesGetErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ProgrammesGetError = ProgrammesGetErrors[keyof ProgrammesGetErrors];
+
+export type ProgrammesGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProgrammeOut;
+};
+
+export type ProgrammesGetResponse = ProgrammesGetResponses[keyof ProgrammesGetResponses];
+
+export type ProgrammesUpdateData = {
+  body: ProgrammeUpdate;
+  path: {
+    /**
+     * Programme Id
+     */
+    programme_id: string;
+  };
+  query?: never;
+  url: '/api/v1/programmes/{programme_id}';
+};
+
+export type ProgrammesUpdateErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ProgrammesUpdateError = ProgrammesUpdateErrors[keyof ProgrammesUpdateErrors];
+
+export type ProgrammesUpdateResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProgrammeChangeOut;
+};
+
+export type ProgrammesUpdateResponse = ProgrammesUpdateResponses[keyof ProgrammesUpdateResponses];
+
+export type ProgrammesArchiveData = {
+  body?: never;
+  path: {
+    /**
+     * Programme Id
+     */
+    programme_id: string;
+  };
+  query?: never;
+  url: '/api/v1/programmes/{programme_id}/archive';
+};
+
+export type ProgrammesArchiveErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ProgrammesArchiveError = ProgrammesArchiveErrors[keyof ProgrammesArchiveErrors];
+
+export type ProgrammesArchiveResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProgrammeOut;
+};
+
+export type ProgrammesArchiveResponse =
+  ProgrammesArchiveResponses[keyof ProgrammesArchiveResponses];
+
+export type ProgrammesUnarchiveData = {
+  body?: never;
+  path: {
+    /**
+     * Programme Id
+     */
+    programme_id: string;
+  };
+  query?: never;
+  url: '/api/v1/programmes/{programme_id}/unarchive';
+};
+
+export type ProgrammesUnarchiveErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type ProgrammesUnarchiveError = ProgrammesUnarchiveErrors[keyof ProgrammesUnarchiveErrors];
+
+export type ProgrammesUnarchiveResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProgrammeOut;
+};
+
+export type ProgrammesUnarchiveResponse =
+  ProgrammesUnarchiveResponses[keyof ProgrammesUnarchiveResponses];
 
 export type HealthLiveData = {
   body?: never;

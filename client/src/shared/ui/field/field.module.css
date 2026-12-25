@@ -1,0 +1,58 @@
+.root {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+  min-width: 0;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+/* The sunken box shared by every text-like control. */
+.control {
+  width: 100%;
+  height: var(--size-control);
+  margin: 0;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  line-height: var(--line-height);
+}
+
+.control::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.control:hover {
+  border-color: var(--color-text);
+}
+
+.control:focus-visible {
+  border-color: var(--color-focus);
+  outline-offset: 0;
+}
+
+.control[data-invalid] {
+  border-color: var(--color-danger);
+}
+
+.control[data-disabled] {
+  opacity: var(--opacity-disabled);
+  pointer-events: none;
+}

@@ -1,4 +1,9 @@
-import { createRootRouteWithContext, createRoute, createRouter } from '@tanstack/react-router';
+import {
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+} from '@tanstack/react-router';
 import type { RouterHistory } from '@tanstack/react-router';
 
 import { NotFoundPage } from '@/pages/not-found';
@@ -41,14 +46,78 @@ const scheduleRoute = createRoute({
   component: SchedulePage,
 });
 
+const programmesRoute = createRoute({
+  getParentRoute: () => editorRoute,
+  path: '/programmes',
+  head: title('Programmes'),
+  component: lazyRouteComponent(() => import('@/pages/programmes'), 'ProgrammesPage'),
+});
+
+const rulesRoute = createRoute({
+  getParentRoute: () => editorRoute,
+  path: '/rules',
+  head: title('Rules'),
+  component: lazyRouteComponent(() => import('@/pages/rules'), 'RulesPage'),
+});
+
+const channelsRoute = createRoute({
+  getParentRoute: () => editorRoute,
+  path: '/channels',
+  head: title('Channels'),
+  component: lazyRouteComponent(() => import('@/pages/channels'), 'ChannelsPage'),
+});
+
+const archiveRoute = createRoute({
+  getParentRoute: () => editorRoute,
+  path: '/archive',
+  head: title('Archive'),
+  component: lazyRouteComponent(() => import('@/pages/archive'), 'ArchivePage'),
+});
+
+const logRoute = createRoute({
+  getParentRoute: () => editorRoute,
+  path: '/log',
+  head: title('Log'),
+  component: lazyRouteComponent(() => import('@/pages/log'), 'LogPage'),
+});
+
+// Component samples; the condition also keeps their chunk out of production builds.
+const kitRoutes = import.meta.env.DEV
+  ? [
+      createRoute({
+        getParentRoute: () => editorRoute,
+        path: '/_kit',
+        head: title('Components'),
+        component: lazyRouteComponent(() => import('@/pages/kit'), 'KitPage'),
+      }),
+      createRoute({
+        getParentRoute: () => editorRoute,
+        path: '/_kit/day',
+        head: title('Day study'),
+        component: lazyRouteComponent(() => import('@/pages/kit'), 'DayStudyPage'),
+      }),
+    ]
+  : [];
+
 const notFoundRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => editorRoute,
   path: '$',
   head: title('Page not found'),
   component: NotFoundPage,
 });
 
-const routeTree = rootRoute.addChildren([editorRoute.addChildren([scheduleRoute]), notFoundRoute]);
+const routeTree = rootRoute.addChildren([
+  editorRoute.addChildren([
+    scheduleRoute,
+    programmesRoute,
+    rulesRoute,
+    channelsRoute,
+    archiveRoute,
+    logRoute,
+    notFoundRoute,
+    ...kitRoutes,
+  ]),
+]);
 
 /** Creates the application router; tests pass a memory history. */
 export function createAppRouter(context: RouterContext, history?: RouterHistory) {

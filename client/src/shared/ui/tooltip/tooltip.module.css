@@ -1,0 +1,18 @@
+.positioner {
+  z-index: var(--z-popup);
+}
+
+.popup {
+  max-width: 18rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-raised);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  transition: opacity var(--duration-fast) ease-out;
+}
+
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  opacity: 0;
+}

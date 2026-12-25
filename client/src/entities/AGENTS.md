@@ -7,4 +7,4 @@ Business entities: domain types, a repository port, its adapters, query options,
 - `ui/`: presentational components without side effects.
 - Tests: the HTTP adapter runs against MSW.
 - May import only shared, and other entities only through `@x`.
-- `session` reads `GET /api/v1/me`: 401 is a signed-out visitor, 403 an account without access.
+- `session` reads `GET /api/v1/me`: 401 is a signed-out visitor, 403 an account without access. `signOut` posts to the gateway.

@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
 
-import styles from './schedule-page.module.css';
+import { EmptyState, Page } from '@/shared/ui';
 
-/** The schedule of the channels; a placeholder for now. */
+/** The day of every channel. */
 export function SchedulePage(): ReactNode {
   return (
-    <section className={styles.page}>
-      <h1 className={styles.title}>Schedule</h1>
-      <p>Nothing is scheduled here yet.</p>
-    </section>
+    <Page title="Schedule">
+      <EmptyState title="No days to show">
+        A day is built from the rules of each channel, from 00:00 to 24:00 UTC. Once there is one,
+        its programmes appear here, one column per channel.
+      </EmptyState>
+    </Page>
   );
 }

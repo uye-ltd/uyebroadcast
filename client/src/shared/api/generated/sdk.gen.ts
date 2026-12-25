@@ -2,7 +2,14 @@
 
 import * as z from 'zod';
 
-import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
+import {
+  type Client,
+  type ClientMeta,
+  formDataBodySerializer,
+  type Options as Options2,
+  type RequestResult,
+  type TDataShape,
+} from './client';
 import { client } from './client.gen';
 import type {
   AudioTrackData,
@@ -20,6 +27,75 @@ import type {
   CatalogueTracksData,
   CatalogueTracksErrors,
   CatalogueTracksResponses,
+  ChannelsArchiveData,
+  ChannelsArchiveErrors,
+  ChannelsArchiveResponses,
+  ChannelsCopyWeekdayData,
+  ChannelsCopyWeekdayErrors,
+  ChannelsCopyWeekdayResponses,
+  ChannelsCreateData,
+  ChannelsCreateDateData,
+  ChannelsCreateDateErrors,
+  ChannelsCreateDateResponses,
+  ChannelsCreateErrors,
+  ChannelsCreateResponses,
+  ChannelsDeleteDateData,
+  ChannelsDeleteDateErrors,
+  ChannelsDeleteDateResponses,
+  ChannelsGetData,
+  ChannelsGetErrors,
+  ChannelsGetResponses,
+  ChannelsListData,
+  ChannelsListErrors,
+  ChannelsListResponses,
+  ChannelsReplaceDateData,
+  ChannelsReplaceDateErrors,
+  ChannelsReplaceDateResponses,
+  ChannelsReplaceWeekdayData,
+  ChannelsReplaceWeekdayErrors,
+  ChannelsReplaceWeekdayResponses,
+  ChannelsRulesData,
+  ChannelsRulesErrors,
+  ChannelsRulesResponses,
+  ChannelsUnarchiveData,
+  ChannelsUnarchiveErrors,
+  ChannelsUnarchiveResponses,
+  ChannelsUpdateData,
+  ChannelsUpdateErrors,
+  ChannelsUpdateResponses,
+  CoversImageData,
+  CoversImageErrors,
+  CoversImageResponses,
+  CoversThumbnailData,
+  CoversThumbnailErrors,
+  CoversThumbnailResponses,
+  CoversUploadData,
+  CoversUploadErrors,
+  CoversUploadResponses,
+  EpisodesAddReleaseData,
+  EpisodesAddReleaseErrors,
+  EpisodesAddReleaseResponses,
+  EpisodesCreateData,
+  EpisodesCreateErrors,
+  EpisodesCreateResponses,
+  EpisodesDeleteData,
+  EpisodesDeleteErrors,
+  EpisodesDeleteResponses,
+  EpisodesGetData,
+  EpisodesGetErrors,
+  EpisodesGetResponses,
+  EpisodesListData,
+  EpisodesListErrors,
+  EpisodesListResponses,
+  EpisodesReplaceTracksData,
+  EpisodesReplaceTracksErrors,
+  EpisodesReplaceTracksResponses,
+  EpisodesUpdateData,
+  EpisodesUpdateErrors,
+  EpisodesUpdateResponses,
+  EpisodesUsageData,
+  EpisodesUsageErrors,
+  EpisodesUsageResponses,
   HealthLiveData,
   HealthLiveErrors,
   HealthLiveResponses,
@@ -29,6 +105,27 @@ import type {
   MeProfileData,
   MeProfileErrors,
   MeProfileResponses,
+  ProgrammesArchiveData,
+  ProgrammesArchiveErrors,
+  ProgrammesArchiveResponses,
+  ProgrammesCreateData,
+  ProgrammesCreateErrors,
+  ProgrammesCreateResponses,
+  ProgrammesDeleteData,
+  ProgrammesDeleteErrors,
+  ProgrammesDeleteResponses,
+  ProgrammesGetData,
+  ProgrammesGetErrors,
+  ProgrammesGetResponses,
+  ProgrammesListData,
+  ProgrammesListErrors,
+  ProgrammesListResponses,
+  ProgrammesUnarchiveData,
+  ProgrammesUnarchiveErrors,
+  ProgrammesUnarchiveResponses,
+  ProgrammesUpdateData,
+  ProgrammesUpdateErrors,
+  ProgrammesUpdateResponses,
 } from './types.gen';
 import {
   zAudioTrackPath,
@@ -41,9 +138,82 @@ import {
   zCatalogueReleasesResponse,
   zCatalogueTracksQuery,
   zCatalogueTracksResponse,
+  zChannelsArchivePath,
+  zChannelsArchiveResponse,
+  zChannelsCopyWeekdayBody,
+  zChannelsCopyWeekdayPath,
+  zChannelsCopyWeekdayResponse,
+  zChannelsCreateBody,
+  zChannelsCreateDateBody,
+  zChannelsCreateDatePath,
+  zChannelsCreateDateResponse,
+  zChannelsCreateResponse,
+  zChannelsDeleteDatePath,
+  zChannelsDeleteDateQuery,
+  zChannelsDeleteDateResponse,
+  zChannelsGetPath,
+  zChannelsGetResponse,
+  zChannelsListQuery,
+  zChannelsListResponse,
+  zChannelsReplaceDateBody,
+  zChannelsReplaceDatePath,
+  zChannelsReplaceDateResponse,
+  zChannelsReplaceWeekdayBody,
+  zChannelsReplaceWeekdayPath,
+  zChannelsReplaceWeekdayResponse,
+  zChannelsRulesPath,
+  zChannelsRulesQuery,
+  zChannelsRulesResponse,
+  zChannelsUnarchivePath,
+  zChannelsUnarchiveResponse,
+  zChannelsUpdateBody,
+  zChannelsUpdatePath,
+  zChannelsUpdateResponse,
+  zCoversImageHeaders,
+  zCoversImagePath,
+  zCoversThumbnailHeaders,
+  zCoversThumbnailPath,
+  zCoversUploadBody,
+  zCoversUploadResponse,
+  zEpisodesAddReleaseBody,
+  zEpisodesAddReleasePath,
+  zEpisodesAddReleaseResponse,
+  zEpisodesCreateBody,
+  zEpisodesCreateResponse,
+  zEpisodesDeletePath,
+  zEpisodesDeleteQuery,
+  zEpisodesDeleteResponse,
+  zEpisodesGetPath,
+  zEpisodesGetResponse,
+  zEpisodesListQuery,
+  zEpisodesListResponse,
+  zEpisodesReplaceTracksBody,
+  zEpisodesReplaceTracksPath,
+  zEpisodesReplaceTracksResponse,
+  zEpisodesUpdateBody,
+  zEpisodesUpdatePath,
+  zEpisodesUpdateResponse,
+  zEpisodesUsagePath,
+  zEpisodesUsageResponse,
   zHealthLiveResponse,
   zHealthReadyResponse,
   zMeProfileResponse,
+  zProgrammesArchivePath,
+  zProgrammesArchiveResponse,
+  zProgrammesCreateBody,
+  zProgrammesCreateResponse,
+  zProgrammesDeletePath,
+  zProgrammesDeleteQuery,
+  zProgrammesDeleteResponse,
+  zProgrammesGetPath,
+  zProgrammesGetResponse,
+  zProgrammesListQuery,
+  zProgrammesListResponse,
+  zProgrammesUnarchivePath,
+  zProgrammesUnarchiveResponse,
+  zProgrammesUpdateBody,
+  zProgrammesUpdatePath,
+  zProgrammesUpdateResponse,
 } from './zod.gen';
 
 export type Options<
@@ -179,6 +349,589 @@ export const catalogueTracks = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * List
+ *
+ * List channels in their order.
+ */
+export const channelsList = <ThrowOnError extends boolean = false>(
+  options?: Options<ChannelsListData, ThrowOnError>,
+): RequestResult<ChannelsListResponses, ChannelsListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<ChannelsListResponses, ChannelsListErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: z.never().optional(),
+          query: zChannelsListQuery.optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zChannelsListResponse.parseAsync(data),
+    url: '/api/v1/channels',
+    ...options,
+  });
+
+/**
+ * Create
+ *
+ * Create a channel.
+ */
+export const channelsCreate = <ThrowOnError extends boolean = false>(
+  options: Options<ChannelsCreateData, ThrowOnError>,
+): RequestResult<ChannelsCreateResponses, ChannelsCreateErrors, ThrowOnError> =>
+  (options.client ?? client).post<ChannelsCreateResponses, ChannelsCreateErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zChannelsCreateBody,
+          path: z.never().optional(),
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zChannelsCreateResponse.parseAsync(data),
+    url: '/api/v1/channels',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Get
+ *
+ * Return a channel.
+ */
+export const channelsGet = <ThrowOnError extends boolean = false>(
+  options: Options<ChannelsGetData, ThrowOnError>,
+): RequestResult<ChannelsGetResponses, ChannelsGetErrors, ThrowOnError> =>
+  (options.client ?? client).get<ChannelsGetResponses, ChannelsGetErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zChannelsGetPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zChannelsGetResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}',
+    ...options,
+  });
+
+/**
+ * Update
+ *
+ * Replace the fields of a channel.
+ */
+export const channelsUpdate = <ThrowOnError extends boolean = false>(
+  options: Options<ChannelsUpdateData, ThrowOnError>,
+): RequestResult<ChannelsUpdateResponses, ChannelsUpdateErrors, ThrowOnError> =>
+  (options.client ?? client).put<ChannelsUpdateResponses, ChannelsUpdateErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zChannelsUpdateBody,
+          path: zChannelsUpdatePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zChannelsUpdateResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Archive
+ *
+ * Archive a channel.
+ */
+export const channelsArchive = <ThrowOnError extends boolean = false>(
+  options: Options<ChannelsArchiveData, ThrowOnError>,
+): RequestResult<ChannelsArchiveResponses, ChannelsArchiveErrors, ThrowOnError> =>
+  (options.client ?? client).post<ChannelsArchiveResponses, ChannelsArchiveErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zChannelsArchivePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zChannelsArchiveResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/archive',
+    ...options,
+  });
+
+/**
+ * Delete Date
+ *
+ * Return a date to the weekly template.
+ */
+export const channelsDeleteDate = <ThrowOnError extends boolean = false>(
+  options: Options<ChannelsDeleteDateData, ThrowOnError>,
+): RequestResult<ChannelsDeleteDateResponses, ChannelsDeleteDateErrors, ThrowOnError> =>
+  (options.client ?? client).delete<
+    ChannelsDeleteDateResponses,
+    ChannelsDeleteDateErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zChannelsDeleteDatePath,
+          query: zChannelsDeleteDateQuery,
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zChannelsDeleteDateResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/dates/{on}',
+    ...options,
+  });
+
+/**
+ * Create Date
+ *
+ * Give a date its own rules, copied from its weekday or empty.
+ */
+export const channelsCreateDate = <ThrowOnError extends boolean = false>(
+  options: Options<ChannelsCreateDateData, ThrowOnError>,
+): RequestResult<ChannelsCreateDateResponses, ChannelsCreateDateErrors, ThrowOnError> =>
+  (options.client ?? client).post<
+    ChannelsCreateDateResponses,
+    ChannelsCreateDateErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zChannelsCreateDateBody,
+          path: zChannelsCreateDatePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zChannelsCreateDateResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/dates/{on}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Replace Date
+ *
+ * Replace all windows of a special date.
+ */
+export const channelsReplaceDate = <ThrowOnError extends boolean = false>(
+  options: Options<ChannelsReplaceDateData, ThrowOnError>,
+): RequestResult<ChannelsReplaceDateResponses, ChannelsReplaceDateErrors, ThrowOnError> =>
+  (options.client ?? client).put<
+    ChannelsReplaceDateResponses,
+    ChannelsReplaceDateErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zChannelsReplaceDateBody,
+          path: zChannelsReplaceDatePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zChannelsReplaceDateResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/dates/{on}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Rules
+ *
+ * Return the weekly template and the special dates, with gaps and warnings.
+ */
+export const channelsRules = <ThrowOnError extends boolean = false>(
+  options: Options<ChannelsRulesData, ThrowOnError>,
+): RequestResult<ChannelsRulesResponses, ChannelsRulesErrors, ThrowOnError> =>
+  (options.client ?? client).get<ChannelsRulesResponses, ChannelsRulesErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zChannelsRulesPath,
+          query: zChannelsRulesQuery.optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zChannelsRulesResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/rules',
+    ...options,
+  });
+
+/**
+ * Unarchive
+ *
+ * Bring a channel back from the archive.
+ */
+export const channelsUnarchive = <ThrowOnError extends boolean = false>(
+  options: Options<ChannelsUnarchiveData, ThrowOnError>,
+): RequestResult<ChannelsUnarchiveResponses, ChannelsUnarchiveErrors, ThrowOnError> =>
+  (options.client ?? client).post<
+    ChannelsUnarchiveResponses,
+    ChannelsUnarchiveErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zChannelsUnarchivePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zChannelsUnarchiveResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/unarchive',
+    ...options,
+  });
+
+/**
+ * Replace Weekday
+ *
+ * Replace all windows of a weekday of the template (0 is Monday).
+ */
+export const channelsReplaceWeekday = <ThrowOnError extends boolean = false>(
+  options: Options<ChannelsReplaceWeekdayData, ThrowOnError>,
+): RequestResult<ChannelsReplaceWeekdayResponses, ChannelsReplaceWeekdayErrors, ThrowOnError> =>
+  (options.client ?? client).put<
+    ChannelsReplaceWeekdayResponses,
+    ChannelsReplaceWeekdayErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zChannelsReplaceWeekdayBody,
+          path: zChannelsReplaceWeekdayPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zChannelsReplaceWeekdayResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/weekdays/{weekday}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Copy Weekday
+ *
+ * Copy the windows of a weekday onto other weekdays.
+ */
+export const channelsCopyWeekday = <ThrowOnError extends boolean = false>(
+  options: Options<ChannelsCopyWeekdayData, ThrowOnError>,
+): RequestResult<ChannelsCopyWeekdayResponses, ChannelsCopyWeekdayErrors, ThrowOnError> =>
+  (options.client ?? client).post<
+    ChannelsCopyWeekdayResponses,
+    ChannelsCopyWeekdayErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zChannelsCopyWeekdayBody,
+          path: zChannelsCopyWeekdayPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zChannelsCopyWeekdayResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/weekdays/{weekday}/copy',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Upload
+ *
+ * Upload a JPEG, PNG or WebP image of up to 10 MiB; it is re-encoded as JPEG.
+ */
+export const coversUpload = <ThrowOnError extends boolean = false>(
+  options: Options<CoversUploadData, ThrowOnError>,
+): RequestResult<CoversUploadResponses, CoversUploadErrors, ThrowOnError> =>
+  (options.client ?? client).post<CoversUploadResponses, CoversUploadErrors, ThrowOnError>({
+    ...formDataBodySerializer,
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zCoversUploadBody,
+          path: z.never().optional(),
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zCoversUploadResponse.parseAsync(data),
+    url: '/api/v1/covers',
+    ...options,
+    headers: {
+      'Content-Type': null,
+      ...options.headers,
+    },
+  });
+
+/**
+ * Image
+ *
+ * Return the JPEG of a cover.
+ */
+export const coversImage = <ThrowOnError extends boolean = false>(
+  options: Options<CoversImageData, ThrowOnError>,
+): RequestResult<CoversImageResponses, CoversImageErrors, ThrowOnError> =>
+  (options.client ?? client).get<CoversImageResponses, CoversImageErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          headers: zCoversImageHeaders.optional(),
+          path: zCoversImagePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    url: '/api/v1/covers/{cover_id}/image',
+    ...options,
+  });
+
+/**
+ * Thumbnail
+ *
+ * Return the thumbnail of a cover.
+ */
+export const coversThumbnail = <ThrowOnError extends boolean = false>(
+  options: Options<CoversThumbnailData, ThrowOnError>,
+): RequestResult<CoversThumbnailResponses, CoversThumbnailErrors, ThrowOnError> =>
+  (options.client ?? client).get<CoversThumbnailResponses, CoversThumbnailErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          headers: zCoversThumbnailHeaders.optional(),
+          path: zCoversThumbnailPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    url: '/api/v1/covers/{cover_id}/thumbnail',
+    ...options,
+  });
+
+/**
+ * List
+ *
+ * List episodes, the newest first.
+ */
+export const episodesList = <ThrowOnError extends boolean = false>(
+  options?: Options<EpisodesListData, ThrowOnError>,
+): RequestResult<EpisodesListResponses, EpisodesListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<EpisodesListResponses, EpisodesListErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: z.never().optional(),
+          query: zEpisodesListQuery.optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zEpisodesListResponse.parseAsync(data),
+    url: '/api/v1/episodes',
+    ...options,
+  });
+
+/**
+ * Create
+ *
+ * Create an empty draft episode; without a number it takes the next one.
+ */
+export const episodesCreate = <ThrowOnError extends boolean = false>(
+  options: Options<EpisodesCreateData, ThrowOnError>,
+): RequestResult<EpisodesCreateResponses, EpisodesCreateErrors, ThrowOnError> =>
+  (options.client ?? client).post<EpisodesCreateResponses, EpisodesCreateErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zEpisodesCreateBody,
+          path: z.never().optional(),
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zEpisodesCreateResponse.parseAsync(data),
+    url: '/api/v1/episodes',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Delete
+ *
+ * Delete an episode.
+ */
+export const episodesDelete = <ThrowOnError extends boolean = false>(
+  options: Options<EpisodesDeleteData, ThrowOnError>,
+): RequestResult<EpisodesDeleteResponses, EpisodesDeleteErrors, ThrowOnError> =>
+  (options.client ?? client).delete<EpisodesDeleteResponses, EpisodesDeleteErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zEpisodesDeletePath,
+          query: zEpisodesDeleteQuery,
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zEpisodesDeleteResponse.parseAsync(data),
+    url: '/api/v1/episodes/{episode_id}',
+    ...options,
+  });
+
+/**
+ * Get
+ *
+ * Return an episode with its tracks.
+ */
+export const episodesGet = <ThrowOnError extends boolean = false>(
+  options: Options<EpisodesGetData, ThrowOnError>,
+): RequestResult<EpisodesGetResponses, EpisodesGetErrors, ThrowOnError> =>
+  (options.client ?? client).get<EpisodesGetResponses, EpisodesGetErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zEpisodesGetPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zEpisodesGetResponse.parseAsync(data),
+    url: '/api/v1/episodes/{episode_id}',
+    ...options,
+  });
+
+/**
+ * Update
+ *
+ * Change the fields and status of an episode.
+ */
+export const episodesUpdate = <ThrowOnError extends boolean = false>(
+  options: Options<EpisodesUpdateData, ThrowOnError>,
+): RequestResult<EpisodesUpdateResponses, EpisodesUpdateErrors, ThrowOnError> =>
+  (options.client ?? client).put<EpisodesUpdateResponses, EpisodesUpdateErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zEpisodesUpdateBody,
+          path: zEpisodesUpdatePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zEpisodesUpdateResponse.parseAsync(data),
+    url: '/api/v1/episodes/{episode_id}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Add Release
+ *
+ * Append the tracks of a release.
+ */
+export const episodesAddRelease = <ThrowOnError extends boolean = false>(
+  options: Options<EpisodesAddReleaseData, ThrowOnError>,
+): RequestResult<EpisodesAddReleaseResponses, EpisodesAddReleaseErrors, ThrowOnError> =>
+  (options.client ?? client).post<
+    EpisodesAddReleaseResponses,
+    EpisodesAddReleaseErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zEpisodesAddReleaseBody,
+          path: zEpisodesAddReleasePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zEpisodesAddReleaseResponse.parseAsync(data),
+    url: '/api/v1/episodes/{episode_id}/releases',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Replace Tracks
+ *
+ * Replace the whole ordered tracklist.
+ */
+export const episodesReplaceTracks = <ThrowOnError extends boolean = false>(
+  options: Options<EpisodesReplaceTracksData, ThrowOnError>,
+): RequestResult<EpisodesReplaceTracksResponses, EpisodesReplaceTracksErrors, ThrowOnError> =>
+  (options.client ?? client).put<
+    EpisodesReplaceTracksResponses,
+    EpisodesReplaceTracksErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zEpisodesReplaceTracksBody,
+          path: zEpisodesReplaceTracksPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zEpisodesReplaceTracksResponse.parseAsync(data),
+    url: '/api/v1/episodes/{episode_id}/tracks',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Usage
+ *
+ * Tell which other episodes use the tracks of this one.
+ */
+export const episodesUsage = <ThrowOnError extends boolean = false>(
+  options: Options<EpisodesUsageData, ThrowOnError>,
+): RequestResult<EpisodesUsageResponses, EpisodesUsageErrors, ThrowOnError> =>
+  (options.client ?? client).get<EpisodesUsageResponses, EpisodesUsageErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zEpisodesUsagePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zEpisodesUsageResponse.parseAsync(data),
+    url: '/api/v1/episodes/{episode_id}/usage',
+    ...options,
+  });
+
+/**
  * Profile
  *
  * Return the username and roles of the caller.
@@ -197,6 +950,180 @@ export const meProfile = <ThrowOnError extends boolean = false>(
         .parseAsync(data),
     responseValidator: async (data) => await zMeProfileResponse.parseAsync(data),
     url: '/api/v1/me',
+    ...options,
+  });
+
+/**
+ * List
+ *
+ * List programmes by title.
+ */
+export const programmesList = <ThrowOnError extends boolean = false>(
+  options?: Options<ProgrammesListData, ThrowOnError>,
+): RequestResult<ProgrammesListResponses, ProgrammesListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<ProgrammesListResponses, ProgrammesListErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: z.never().optional(),
+          query: zProgrammesListQuery.optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zProgrammesListResponse.parseAsync(data),
+    url: '/api/v1/programmes',
+    ...options,
+  });
+
+/**
+ * Create
+ *
+ * Create a programme.
+ */
+export const programmesCreate = <ThrowOnError extends boolean = false>(
+  options: Options<ProgrammesCreateData, ThrowOnError>,
+): RequestResult<ProgrammesCreateResponses, ProgrammesCreateErrors, ThrowOnError> =>
+  (options.client ?? client).post<ProgrammesCreateResponses, ProgrammesCreateErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zProgrammesCreateBody,
+          path: z.never().optional(),
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zProgrammesCreateResponse.parseAsync(data),
+    url: '/api/v1/programmes',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Delete
+ *
+ * Delete a programme that has no episodes and no windows.
+ */
+export const programmesDelete = <ThrowOnError extends boolean = false>(
+  options: Options<ProgrammesDeleteData, ThrowOnError>,
+): RequestResult<ProgrammesDeleteResponses, ProgrammesDeleteErrors, ThrowOnError> =>
+  (options.client ?? client).delete<
+    ProgrammesDeleteResponses,
+    ProgrammesDeleteErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zProgrammesDeletePath,
+          query: zProgrammesDeleteQuery,
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zProgrammesDeleteResponse.parseAsync(data),
+    url: '/api/v1/programmes/{programme_id}',
+    ...options,
+  });
+
+/**
+ * Get
+ *
+ * Return a programme.
+ */
+export const programmesGet = <ThrowOnError extends boolean = false>(
+  options: Options<ProgrammesGetData, ThrowOnError>,
+): RequestResult<ProgrammesGetResponses, ProgrammesGetErrors, ThrowOnError> =>
+  (options.client ?? client).get<ProgrammesGetResponses, ProgrammesGetErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zProgrammesGetPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zProgrammesGetResponse.parseAsync(data),
+    url: '/api/v1/programmes/{programme_id}',
+    ...options,
+  });
+
+/**
+ * Update
+ *
+ * Replace the fields of a programme; ready episodes that stop fitting return to draft.
+ */
+export const programmesUpdate = <ThrowOnError extends boolean = false>(
+  options: Options<ProgrammesUpdateData, ThrowOnError>,
+): RequestResult<ProgrammesUpdateResponses, ProgrammesUpdateErrors, ThrowOnError> =>
+  (options.client ?? client).put<ProgrammesUpdateResponses, ProgrammesUpdateErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zProgrammesUpdateBody,
+          path: zProgrammesUpdatePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zProgrammesUpdateResponse.parseAsync(data),
+    url: '/api/v1/programmes/{programme_id}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Archive
+ *
+ * Archive a programme.
+ */
+export const programmesArchive = <ThrowOnError extends boolean = false>(
+  options: Options<ProgrammesArchiveData, ThrowOnError>,
+): RequestResult<ProgrammesArchiveResponses, ProgrammesArchiveErrors, ThrowOnError> =>
+  (options.client ?? client).post<
+    ProgrammesArchiveResponses,
+    ProgrammesArchiveErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zProgrammesArchivePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zProgrammesArchiveResponse.parseAsync(data),
+    url: '/api/v1/programmes/{programme_id}/archive',
+    ...options,
+  });
+
+/**
+ * Unarchive
+ *
+ * Bring a programme back from the archive.
+ */
+export const programmesUnarchive = <ThrowOnError extends boolean = false>(
+  options: Options<ProgrammesUnarchiveData, ThrowOnError>,
+): RequestResult<ProgrammesUnarchiveResponses, ProgrammesUnarchiveErrors, ThrowOnError> =>
+  (options.client ?? client).post<
+    ProgrammesUnarchiveResponses,
+    ProgrammesUnarchiveErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zProgrammesUnarchivePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zProgrammesUnarchiveResponse.parseAsync(data),
+    url: '/api/v1/programmes/{programme_id}/unarchive',
     ...options,
   });
 

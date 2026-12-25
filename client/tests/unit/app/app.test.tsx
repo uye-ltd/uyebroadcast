@@ -14,7 +14,7 @@ import { createTestQueryClient } from '@tests/support';
 const EDITOR: Session = { status: 'editor', username: 'editor', roles: ['editor'] };
 
 function sessionOf(session: Session): SessionRepository {
-  return { me: () => Promise.resolve(session) };
+  return { me: () => Promise.resolve(session), signOut: () => Promise.resolve() };
 }
 
 function renderApp(path: string, overrides: Partial<AppDependencies> = {}): void {
@@ -39,6 +39,47 @@ describe('App', () => {
     });
   });
 
+  it.each([
+    ['/programmes', 'Programmes'],
+    ['/rules', 'Rules'],
+    ['/channels', 'Channels'],
+    ['/archive', 'Archive'],
+    ['/log', 'Log'],
+    ['/_kit', 'Components'],
+    ['/_kit/day', 'Thursday 25 December'],
+  ])('opens %s inside the frame', async (path, heading) => {
+    renderApp(path);
+
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeVisible();
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeVisible();
+  });
+
+  it('moves between sections and marks the current one', async () => {
+    renderApp('/');
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Programmes' }));
+
+    expect(await screen.findByRole('heading', { name: 'Programmes' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Programmes' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('link', { name: 'Schedule' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('asks to sign in after signing out', async () => {
+    const me = vi
+      .fn<SessionRepository['me']>()
+      .mockResolvedValueOnce(EDITOR)
+      .mockResolvedValue({ status: 'anonymous' });
+    renderApp('/', { sessionRepository: { ...sessionOf(EDITOR), me } });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'editor' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
+
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeVisible();
+  });
+
   it('asks a visitor to sign in and return', async () => {
     renderApp('/', { sessionRepository: sessionOf({ status: 'anonymous' }) });
 
@@ -59,7 +100,7 @@ describe('App', () => {
       .fn<SessionRepository['me']>()
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValue(EDITOR);
-    renderApp('/', { sessionRepository: { me } });
+    renderApp('/', { sessionRepository: { ...sessionOf(EDITOR), me } });
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not check your session');
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -83,7 +124,7 @@ describe('App', () => {
     // React reports the render error to the console before the error component takes over.
     vi.mocked(console.error).mockImplementation(() => undefined);
     vi.mocked(console.warn).mockImplementation(() => undefined);
-    renderApp('/', { logger, sessionRepository: { me } });
+    renderApp('/', { logger, sessionRepository: { ...sessionOf(EDITOR), me } });
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong');
     expect(logger.error).toHaveBeenCalledWith(
