@@ -25,7 +25,7 @@ docker compose -f compose.dev.yaml up --build   # everything with hot reload
 docker compose up -d postgres                   # Postgres alone, for the native workflow
 (cd server && uv run poe check)                 # server gate
 (cd client && pnpm check)                       # client gate
-pnpm --dir client exec lefthook install         # Git hooks
+(cd client && pnpm exec lefthook install)       # Git hooks
 ```
 
 ## Local verification

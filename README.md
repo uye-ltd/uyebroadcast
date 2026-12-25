@@ -91,7 +91,7 @@ For the native workflow run `docker compose --profile broker up -d rabbitmq` and
 (cd client && pnpm check && pnpm test:e2e)
 ```
 
-Git hooks: `pnpm --dir client exec lefthook install`.
+Git hooks: `(cd client && pnpm exec lefthook install)`.
 
 ## Configuration
 

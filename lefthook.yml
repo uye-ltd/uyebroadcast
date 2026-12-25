@@ -1,5 +1,5 @@
-# Git hooks for the monorepo. Install with `pnpm --dir client exec lefthook install`;
-# run one manually with `pnpm --dir client exec lefthook run pre-commit`.
+# Git hooks for the monorepo. Install with `(cd client && pnpm exec lefthook install)`;
+# run one manually with `(cd client && pnpm exec lefthook run pre-commit)`.
 # Globs match repository-relative paths and `*` also matches `/`. `root` runs a job in that
 # directory, keeps only staged files under it, and passes {staged_files} relative to it.
 rc: client/scripts/hooks-env.sh
