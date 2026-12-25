@@ -2,7 +2,7 @@
 
 uyecast runs at `cast.uye.rocks` behind infra-edge, open to the VPN and the LAN only. `compose.yaml` is the local model of it; the production manifests belong to infra-ansible.
 
-**Status:** nothing is deployed. The changes of the infrastructure repositories wait in their branches; [Rollout](#rollout) gives the order.
+**Status:** deployed on 2026-12-25. The database `uyecat` has its schema but no data, so the search for tracks finds nothing yet.
 
 ## Architecture
 
@@ -98,23 +98,11 @@ Back up the Postgres database `uyecast`; it also holds the cover images.
 
 ## Rollout
 
-The commands, checks, and the way back are in the README of infra-ansible, "uyecast and tg-alerter". The order in which the branches merge:
+A push to `main` is a release: the executor on the server installs it within minutes. Changes of the manifests, settings, or networks go through infra-ansible.
 
-| Step | Repository | Branch | Why here |
-| --- | --- | --- | --- |
-| 1 | uyecast, tg-alerter | `main` | the signed images must exist before the executor looks for them |
-| 2 | infra-postgres | `feat/uyecast` | the role `uyecast_app` must exist before uyecat grants it the schema `published` |
-| 3 | infra-rabbitmq | `feat/uyecast` | the server cannot create the topology itself |
-| 4 | infra-keycloak | `feat/uyecast` | the client stays off until infra-ansible gives it a secret |
-| 5 | infra-ansible | `feat/uyecast` | its playbooks need steps 1–4; run `tg-alerter.yml` |
-| 6 | infra-observability | `feat/uyecast` | the alert rules need the webhook secret of step 5 |
-| 7 | infra-ansible | | run `uyecast.yml` |
-| 8 | uyeradio | `feat/broadcast-schedule` | its broker user and settings come from steps 3 and 5; run `uyeradio.yml` |
-| 9 | infra-edge | `feat/uyecast` | last, after the certificate and DNS: the site needs a running upstream |
+The order of a first installation, its commands and checks, and the way back are in the README of infra-ansible, "uyecast and tg-alerter". After it, an editor calls `POST /api/v1/days/send` once: it sends the channel list and the ready days to the radio.
 
-Then give an account the role `editor` and call `POST /api/v1/days/send` once: it sends the channel list and the ready days to the radio.
-
-The branch `feat/catalog-tracks` of uyecat is independent. Until its data is in production, `UYECAST_CATALOG__URL` stays unset and the search for tracks answers 503.
+uyecat has no release on the server. After a migration there, run `uyecat-schema.yml` of infra-ansible; it copies no data.
 
 ## Rollback
 
