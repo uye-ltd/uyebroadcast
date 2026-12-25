@@ -1,4 +1,4 @@
-import { isApiError, readMe } from '@/shared/api';
+import { isApiError, meProfile } from '@/shared/api';
 import type { ApiClient } from '@/shared/api';
 
 import type { SessionRepository } from '../model/repository';
@@ -8,8 +8,8 @@ export function createHttpSessionRepository(client: ApiClient): SessionRepositor
   return {
     me: async () => {
       try {
-        const { data } = await readMe({ client, throwOnError: true });
-        return { status: 'editor', username: data.username, roles: data.roles };
+        const { data } = await meProfile({ client, throwOnError: true });
+        return { status: 'editor', username: data.username ?? 'editor', roles: data.roles };
       } catch (error) {
         if (isApiError(error, 401)) {
           return { status: 'anonymous' };

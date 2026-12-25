@@ -23,7 +23,10 @@ def test_ready_reports_the_database(client: TestClient) -> None:
     response = client.get("/ready")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "dependencies": {"database": "ok"}}
+    assert response.json() == {
+        "status": "ok",
+        "dependencies": {"database": "ok", "catalogue": "disabled"},
+    }
 
 
 def test_lost_database_fails_readiness_only(client: TestClient, app: FastAPI) -> None:
@@ -36,7 +39,7 @@ def test_lost_database_fails_readiness_only(client: TestClient, app: FastAPI) ->
     assert client.get("/live").status_code == 200
     response = client.get("/ready")
     assert response.status_code == 503
-    assert response.json()["dependencies"] == {"database": "unavailable"}
+    assert response.json()["dependencies"] == {"database": "unavailable", "catalogue": "disabled"}
     assert 'app_storage_available{backend="postgres"} 0.0' in client.get("/metrics").text
 
 
@@ -133,6 +136,11 @@ def test_docs_follow_environment(client: TestClient, settings: Settings) -> None
         "health-live",
         "health-ready",
         "me-profile",
+        "catalogue-tracks",
+        "catalogue-releases",
+        "catalogue-release",
+        "catalogue-facets",
+        "audio-track",
     }
 
     hidden = settings.model_copy(update={"environment": "production"})

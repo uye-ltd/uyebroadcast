@@ -4,43 +4,756 @@ export type ClientOptions = {
   baseUrl: `${string}://${string}` | (string & {});
 };
 
-export type MeResponse = {
-  username: string;
+export type Duration = number;
+
+export type FacetKind = 'tag' | 'label';
+
+/**
+ * FacetList
+ *
+ * Suggestions, the most used first.
+ */
+export type FacetList = {
+  /**
+   * Items
+   */
+  items: Array<FacetOut>;
+};
+
+/**
+ * FacetOut
+ *
+ * A tag or label suggestion.
+ */
+export type FacetOut = {
+  /**
+   * Key
+   */
+  key: string;
+  kind: FacetKind;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Tracks
+   */
+  tracks: number;
+};
+
+/**
+ * Me
+ *
+ * The signed-in editor.
+ */
+export type Me = {
+  /**
+   * Roles
+   */
   roles: Array<string>;
+  /**
+   * Username
+   */
+  username: string | null;
 };
 
+/**
+ * Problem
+ *
+ * RFC 9457 problem details returned for every error response.
+ */
 export type Problem = {
-  type?: string;
-  title: string;
-  status: number;
+  /**
+   * Code
+   */
+  code?: string | null;
+  /**
+   * Detail
+   */
   detail?: unknown;
+  /**
+   * Errors
+   */
+  errors?: Array<{
+    [key: string]: unknown;
+  }> | null;
+  /**
+   * Instance
+   */
+  instance?: string | null;
+  /**
+   * Request Id
+   */
+  request_id?: string | null;
+  /**
+   * Status
+   */
+  status: number;
+  /**
+   * Title
+   */
+  title: string;
+  /**
+   * Type
+   */
+  type?: string;
 };
 
-export type ReadMeData = {
+/**
+ * ReleaseDetailOut
+ *
+ * A release with its tracks.
+ */
+export type ReleaseDetailOut = {
+  /**
+   * Artists
+   */
+  artists: Array<string>;
+  /**
+   * Cover Url
+   */
+  cover_url: string | null;
+  /**
+   * Duration Ms
+   */
+  duration_ms: number | null;
+  /**
+   * Incomplete
+   */
+  incomplete: boolean;
+  /**
+   * Is Main
+   */
+  is_main: boolean;
+  /**
+   * Label
+   */
+  label: string | null;
+  /**
+   * Label Key
+   */
+  label_key: string | null;
+  /**
+   * Release Key
+   */
+  release_key: string;
+  /**
+   * Released
+   */
+  released: string | null;
+  source: Source;
+  /**
+   * Title
+   */
+  title: string;
+  /**
+   * Total Tracks
+   */
+  total_tracks: number | null;
+  /**
+   * Track Count
+   */
+  track_count: number;
+  /**
+   * Tracks
+   */
+  tracks: Array<ReleaseTrackOut>;
+  /**
+   * Type
+   */
+  type: string | null;
+  /**
+   * Url
+   */
+  url: string | null;
+  /**
+   * Year
+   */
+  year: number | null;
+};
+
+/**
+ * ReleaseOut
+ *
+ * A release; `incomplete` when the catalogue holds fewer tracks than it declares.
+ */
+export type ReleaseOut = {
+  /**
+   * Artists
+   */
+  artists: Array<string>;
+  /**
+   * Cover Url
+   */
+  cover_url: string | null;
+  /**
+   * Duration Ms
+   */
+  duration_ms: number | null;
+  /**
+   * Incomplete
+   */
+  incomplete: boolean;
+  /**
+   * Is Main
+   */
+  is_main: boolean;
+  /**
+   * Label
+   */
+  label: string | null;
+  /**
+   * Label Key
+   */
+  label_key: string | null;
+  /**
+   * Release Key
+   */
+  release_key: string;
+  /**
+   * Released
+   */
+  released: string | null;
+  source: Source;
+  /**
+   * Title
+   */
+  title: string;
+  /**
+   * Total Tracks
+   */
+  total_tracks: number | null;
+  /**
+   * Track Count
+   */
+  track_count: number;
+  /**
+   * Type
+   */
+  type: string | null;
+  /**
+   * Url
+   */
+  url: string | null;
+  /**
+   * Year
+   */
+  year: number | null;
+};
+
+/**
+ * ReleasePage
+ *
+ * One page of releases.
+ */
+export type ReleasePage = {
+  /**
+   * Items
+   */
+  items: Array<ReleaseOut>;
+  /**
+   * Next Cursor
+   */
+  next_cursor: string | null;
+};
+
+/**
+ * ReleaseTrackOut
+ *
+ * One position of a release.
+ */
+export type ReleaseTrackOut = {
+  /**
+   * Disc Number
+   */
+  disc_number: number | null;
+  /**
+   * Position
+   */
+  position: number;
+  track: TrackOut;
+  /**
+   * Track Number
+   */
+  track_number: number | null;
+};
+
+export type Source = 'spotify' | 'bandcamp';
+
+export type Text = string;
+
+/**
+ * TrackOut
+ *
+ * A catalogue track.
+ */
+export type TrackOut = {
+  /**
+   * Artists
+   */
+  artists: Array<string>;
+  /**
+   * Cover Url
+   */
+  cover_url: string | null;
+  /**
+   * Duration Ms
+   */
+  duration_ms: number | null;
+  /**
+   * Isrc
+   */
+  isrc: string | null;
+  /**
+   * Key
+   */
+  key: string;
+  /**
+   * Label
+   */
+  label: string | null;
+  /**
+   * Playable
+   */
+  playable: boolean;
+  /**
+   * Release Title
+   */
+  release_title: string | null;
+  /**
+   * Title
+   */
+  title: string;
+  /**
+   * Track Id
+   */
+  track_id: number;
+  /**
+   * Year
+   */
+  year: number | null;
+};
+
+/**
+ * TrackPage
+ *
+ * One page of tracks.
+ */
+export type TrackPage = {
+  /**
+   * Items
+   */
+  items: Array<TrackOut>;
+  /**
+   * Next Cursor
+   */
+  next_cursor: string | null;
+};
+
+export type Year = number;
+
+export type AudioTrackData = {
+  body?: never;
+  path: {
+    /**
+     * Key
+     */
+    key: string;
+  };
+  query?: never;
+  url: '/api/v1/audio/{key}';
+};
+
+export type AudioTrackErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type AudioTrackError = AudioTrackErrors[keyof AudioTrackErrors];
+
+export type AudioTrackResponses = {
+  /**
+   * Successful Response
+   */
+  200: Blob | File;
+  /**
+   * Partial Content
+   */
+  206: Blob | File;
+};
+
+export type AudioTrackResponse = AudioTrackResponses[keyof AudioTrackResponses];
+
+export type CatalogueFacetsData = {
+  body?: never;
+  path?: never;
+  query: {
+    /**
+     * Kind
+     */
+    kind: 'tag' | 'label';
+    /**
+     * Q
+     */
+    q?: string | null;
+    /**
+     * Limit
+     */
+    limit?: number;
+  };
+  url: '/api/v1/catalogue/facets';
+};
+
+export type CatalogueFacetsErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type CatalogueFacetsError = CatalogueFacetsErrors[keyof CatalogueFacetsErrors];
+
+export type CatalogueFacetsResponses = {
+  /**
+   * Successful Response
+   */
+  200: FacetList;
+};
+
+export type CatalogueFacetsResponse = CatalogueFacetsResponses[keyof CatalogueFacetsResponses];
+
+export type CatalogueReleasesData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Cursor
+     */
+    cursor?: string | null;
+    /**
+     * Limit
+     */
+    limit?: number;
+    /**
+     * Q
+     */
+    q?: Text | null;
+    /**
+     * Year
+     */
+    year?: Year | null;
+    /**
+     * Label
+     */
+    label?: Text | null;
+    /**
+     * Main Only
+     */
+    main_only?: boolean;
+  };
+  url: '/api/v1/catalogue/releases';
+};
+
+export type CatalogueReleasesErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type CatalogueReleasesError = CatalogueReleasesErrors[keyof CatalogueReleasesErrors];
+
+export type CatalogueReleasesResponses = {
+  /**
+   * Successful Response
+   */
+  200: ReleasePage;
+};
+
+export type CatalogueReleasesResponse =
+  CatalogueReleasesResponses[keyof CatalogueReleasesResponses];
+
+export type CatalogueReleaseData = {
+  body?: never;
+  path: {
+    /**
+     * Source
+     */
+    source: 'spotify' | 'bandcamp';
+    /**
+     * Release Key
+     */
+    release_key: string;
+  };
+  query?: never;
+  url: '/api/v1/catalogue/releases/{source}/{release_key}';
+};
+
+export type CatalogueReleaseErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type CatalogueReleaseError = CatalogueReleaseErrors[keyof CatalogueReleaseErrors];
+
+export type CatalogueReleaseResponses = {
+  /**
+   * Successful Response
+   */
+  200: ReleaseDetailOut;
+};
+
+export type CatalogueReleaseResponse = CatalogueReleaseResponses[keyof CatalogueReleaseResponses];
+
+export type CatalogueTracksData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Cursor
+     */
+    cursor?: string | null;
+    /**
+     * Limit
+     */
+    limit?: number;
+    /**
+     * Q
+     */
+    q?: Text | null;
+    /**
+     * Tags
+     */
+    tags?: Array<Text>;
+    /**
+     * Label Keys
+     */
+    label_keys?: Array<Text>;
+    /**
+     * Year From
+     */
+    year_from?: Year | null;
+    /**
+     * Year To
+     */
+    year_to?: Year | null;
+    /**
+     * Duration Min Ms
+     */
+    duration_min_ms?: Duration | null;
+    /**
+     * Duration Max Ms
+     */
+    duration_max_ms?: Duration | null;
+  };
+  url: '/api/v1/catalogue/tracks';
+};
+
+export type CatalogueTracksErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type CatalogueTracksError = CatalogueTracksErrors[keyof CatalogueTracksErrors];
+
+export type CatalogueTracksResponses = {
+  /**
+   * Successful Response
+   */
+  200: TrackPage;
+};
+
+export type CatalogueTracksResponse = CatalogueTracksResponses[keyof CatalogueTracksResponses];
+
+export type MeProfileData = {
   body?: never;
   path?: never;
   query?: never;
   url: '/api/v1/me';
 };
 
-export type ReadMeErrors = {
+export type MeProfileErrors = {
   /**
-   * Not signed in
+   * Unauthorized
    */
   401: Problem;
   /**
-   * No access
+   * Forbidden
    */
   403: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
 };
 
-export type ReadMeError = ReadMeErrors[keyof ReadMeErrors];
+export type MeProfileError = MeProfileErrors[keyof MeProfileErrors];
 
-export type ReadMeResponses = {
+export type MeProfileResponses = {
   /**
    * Successful Response
    */
-  200: MeResponse;
+  200: Me;
 };
 
-export type ReadMeResponse = ReadMeResponses[keyof ReadMeResponses];
+export type MeProfileResponse = MeProfileResponses[keyof MeProfileResponses];
+
+export type HealthLiveData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/live';
+};
+
+export type HealthLiveErrors = {
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+};
+
+export type HealthLiveError = HealthLiveErrors[keyof HealthLiveErrors];
+
+export type HealthLiveResponses = {
+  /**
+   * Response Health-Live
+   *
+   * Successful Response
+   */
+  200: {
+    [key: string]: string;
+  };
+};
+
+export type HealthLiveResponse = HealthLiveResponses[keyof HealthLiveResponses];
+
+export type HealthReadyData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/ready';
+};
+
+export type HealthReadyErrors = {
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+};
+
+export type HealthReadyError = HealthReadyErrors[keyof HealthReadyErrors];
+
+export type HealthReadyResponses = {
+  /**
+   * Response Health-Ready
+   *
+   * Successful Response
+   */
+  200: {
+    [key: string]: unknown;
+  };
+};
+
+export type HealthReadyResponse = HealthReadyResponses[keyof HealthReadyResponses];

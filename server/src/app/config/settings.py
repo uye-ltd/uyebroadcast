@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 from datetime import time
+from pathlib import Path
 from typing import Final, Literal, Self
 
 from pydantic import BaseModel, Field, SecretStr, model_validator
@@ -29,6 +30,30 @@ class DatabaseSettings(BaseModel):
         default=5,
         ge=0,
         description="Extra connections opened above pool_size under load",
+    )
+
+
+class CatalogSettings(BaseModel):
+    """Read-only connection to the `published` schema of uyecat."""
+
+    url: SecretStr | None = Field(
+        default=None,
+        description=(
+            "DSN of uyecast's reader role in the uyecat database,"
+            " postgresql+asyncpg://user:password@host:port/db; the catalogue is off when unset"
+        ),
+    )
+    pool_size: int = Field(default=3, ge=1, description="Connections kept open to the catalogue")
+    max_overflow: int = Field(
+        default=2,
+        ge=0,
+        description="Extra catalogue connections opened under load",
+    )
+    statement_timeout: float = Field(
+        default=3.0,
+        gt=0,
+        le=30,
+        description="Seconds a catalogue query, or connecting for it, may take",
     )
 
 
@@ -122,6 +147,14 @@ class Settings(BaseSettings):
     database: DatabaseSettings = Field(
         default_factory=DatabaseSettings,
         description="Postgres database",
+    )
+    catalog: CatalogSettings = Field(
+        default_factory=CatalogSettings,
+        description="Track catalogue of uyecat",
+    )
+    demo_audio_dir: Path | None = Field(
+        default=None,
+        description="Directory of mp3 files played for catalogue tracks; no audio when unset",
     )
     keycloak: KeycloakSettings | None = Field(
         default=None,

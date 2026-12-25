@@ -103,6 +103,17 @@ passwords.
    and the `uyecast` database as [scripts/postgres/init-tenant.sh](scripts/postgres/init-tenant.sh)
    does, and put both DSNs in the server's secret environment. Never commit them.
 
+### Catalogue of uyecat
+
+`UYECAST_CATALOG__URL` carries the password of the reader role in the uyecat database. It is
+optional.
+
+1. Apply uyecat's migrations with the role `uyecast_app` already created; they grant it read
+   access to the schema `published`. Check with
+   `SELECT has_schema_privilege('uyecast_app', 'published', 'USAGE')` in the uyecat database.
+2. Set `UYECAST_CATALOG__URL=postgresql+asyncpg://uyecast_app:<password>@<host>:5432/uyecat` in
+   the server's secret environment (locally in `server/.env`). Never commit it.
+
 ### Keycloak client secret
 
 uye-gate signs editors in as the Keycloak client `uyecast`; the server holds no secret for it.

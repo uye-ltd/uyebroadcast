@@ -70,6 +70,8 @@ services:
       UYECAST_ENVIRONMENT: ${UYECAST_ENVIRONMENT:-production}
       # Passed on only when set, and refused in production: the passwordless local login.
       UYECAST_DEV_USER:
+      # Passed on only when set: the optional track catalogue of uyecat.
+      UYECAST_CATALOG__URL:
       UYECAST_DATABASE__URL: postgresql+asyncpg://uyecast_app:${UYECAST_APP_PASSWORD:-uyecast_app}@postgres:5432/uyecast
       UYECAST_DATABASE__MIGRATION_URL: postgresql+psycopg://uyecast_owner:${UYECAST_OWNER_PASSWORD:-uyecast_owner}@postgres:5432/uyecast
       UYECAST_ALLOWED_HOSTS: ${UYECAST_ALLOWED_HOSTS:-["localhost","127.0.0.1","server"]}

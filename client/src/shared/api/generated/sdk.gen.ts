@@ -4,8 +4,47 @@ import * as z from 'zod';
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { ReadMeData, ReadMeErrors, ReadMeResponses } from './types.gen';
-import { zReadMeResponse } from './zod.gen';
+import type {
+  AudioTrackData,
+  AudioTrackErrors,
+  AudioTrackResponses,
+  CatalogueFacetsData,
+  CatalogueFacetsErrors,
+  CatalogueFacetsResponses,
+  CatalogueReleaseData,
+  CatalogueReleaseErrors,
+  CatalogueReleaseResponses,
+  CatalogueReleasesData,
+  CatalogueReleasesErrors,
+  CatalogueReleasesResponses,
+  CatalogueTracksData,
+  CatalogueTracksErrors,
+  CatalogueTracksResponses,
+  HealthLiveData,
+  HealthLiveErrors,
+  HealthLiveResponses,
+  HealthReadyData,
+  HealthReadyErrors,
+  HealthReadyResponses,
+  MeProfileData,
+  MeProfileErrors,
+  MeProfileResponses,
+} from './types.gen';
+import {
+  zAudioTrackPath,
+  zAudioTrackResponse,
+  zCatalogueFacetsQuery,
+  zCatalogueFacetsResponse,
+  zCatalogueReleasePath,
+  zCatalogueReleaseResponse,
+  zCatalogueReleasesQuery,
+  zCatalogueReleasesResponse,
+  zCatalogueTracksQuery,
+  zCatalogueTracksResponse,
+  zHealthLiveResponse,
+  zHealthReadyResponse,
+  zMeProfileResponse,
+} from './zod.gen';
 
 export type Options<
   TData extends TDataShape = TDataShape,
@@ -26,12 +65,128 @@ export type Options<
 };
 
 /**
- * Read the signed-in editor
+ * Track
+ *
+ * Stream the audio of a track; HTTP Range is supported.
  */
-export const readMe = <ThrowOnError extends boolean = false>(
-  options?: Options<ReadMeData, ThrowOnError>,
-): RequestResult<ReadMeResponses, ReadMeErrors, ThrowOnError> =>
-  (options?.client ?? client).get<ReadMeResponses, ReadMeErrors, ThrowOnError>({
+export const audioTrack = <ThrowOnError extends boolean = false>(
+  options: Options<AudioTrackData, ThrowOnError>,
+): RequestResult<AudioTrackResponses, AudioTrackErrors, ThrowOnError> =>
+  (options.client ?? client).get<AudioTrackResponses, AudioTrackErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zAudioTrackPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zAudioTrackResponse.parseAsync(data),
+    url: '/api/v1/audio/{key}',
+    ...options,
+  });
+
+/**
+ * Facets
+ *
+ * Suggest tags or labels with their track counts.
+ */
+export const catalogueFacets = <ThrowOnError extends boolean = false>(
+  options: Options<CatalogueFacetsData, ThrowOnError>,
+): RequestResult<CatalogueFacetsResponses, CatalogueFacetsErrors, ThrowOnError> =>
+  (options.client ?? client).get<CatalogueFacetsResponses, CatalogueFacetsErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: z.never().optional(),
+          query: zCatalogueFacetsQuery,
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zCatalogueFacetsResponse.parseAsync(data),
+    url: '/api/v1/catalogue/facets',
+    ...options,
+  });
+
+/**
+ * Releases
+ *
+ * Search releases, main copies only unless `main_only` is false.
+ */
+export const catalogueReleases = <ThrowOnError extends boolean = false>(
+  options?: Options<CatalogueReleasesData, ThrowOnError>,
+): RequestResult<CatalogueReleasesResponses, CatalogueReleasesErrors, ThrowOnError> =>
+  (options?.client ?? client).get<
+    CatalogueReleasesResponses,
+    CatalogueReleasesErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: z.never().optional(),
+          query: zCatalogueReleasesQuery.optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zCatalogueReleasesResponse.parseAsync(data),
+    url: '/api/v1/catalogue/releases',
+    ...options,
+  });
+
+/**
+ * Release
+ *
+ * Return a release and its tracks, each recording once.
+ */
+export const catalogueRelease = <ThrowOnError extends boolean = false>(
+  options: Options<CatalogueReleaseData, ThrowOnError>,
+): RequestResult<CatalogueReleaseResponses, CatalogueReleaseErrors, ThrowOnError> =>
+  (options.client ?? client).get<CatalogueReleaseResponses, CatalogueReleaseErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zCatalogueReleasePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zCatalogueReleaseResponse.parseAsync(data),
+    url: '/api/v1/catalogue/releases/{source}/{release_key}',
+    ...options,
+  });
+
+/**
+ * Tracks
+ *
+ * Search tracks: word beginnings, best first; without `q`, the newest first.
+ */
+export const catalogueTracks = <ThrowOnError extends boolean = false>(
+  options?: Options<CatalogueTracksData, ThrowOnError>,
+): RequestResult<CatalogueTracksResponses, CatalogueTracksErrors, ThrowOnError> =>
+  (options?.client ?? client).get<CatalogueTracksResponses, CatalogueTracksErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: z.never().optional(),
+          query: zCatalogueTracksQuery.optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zCatalogueTracksResponse.parseAsync(data),
+    url: '/api/v1/catalogue/tracks',
+    ...options,
+  });
+
+/**
+ * Profile
+ *
+ * Return the username and roles of the caller.
+ */
+export const meProfile = <ThrowOnError extends boolean = false>(
+  options?: Options<MeProfileData, ThrowOnError>,
+): RequestResult<MeProfileResponses, MeProfileErrors, ThrowOnError> =>
+  (options?.client ?? client).get<MeProfileResponses, MeProfileErrors, ThrowOnError>({
     requestValidator: async (data) =>
       await z
         .object({
@@ -40,7 +195,51 @@ export const readMe = <ThrowOnError extends boolean = false>(
           query: z.never().optional(),
         })
         .parseAsync(data),
-    responseValidator: async (data) => await zReadMeResponse.parseAsync(data),
+    responseValidator: async (data) => await zMeProfileResponse.parseAsync(data),
     url: '/api/v1/me',
+    ...options,
+  });
+
+/**
+ * Live
+ *
+ * Report that the HTTP process is alive.
+ */
+export const healthLive = <ThrowOnError extends boolean = false>(
+  options?: Options<HealthLiveData, ThrowOnError>,
+): RequestResult<HealthLiveResponses, HealthLiveErrors, ThrowOnError> =>
+  (options?.client ?? client).get<HealthLiveResponses, HealthLiveErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: z.never().optional(),
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zHealthLiveResponse.parseAsync(data),
+    url: '/live',
+    ...options,
+  });
+
+/**
+ * Ready
+ *
+ * Report readiness; 503 only when the database does not answer, not the catalogue.
+ */
+export const healthReady = <ThrowOnError extends boolean = false>(
+  options?: Options<HealthReadyData, ThrowOnError>,
+): RequestResult<HealthReadyResponses, HealthReadyErrors, ThrowOnError> =>
+  (options?.client ?? client).get<HealthReadyResponses, HealthReadyErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: z.never().optional(),
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zHealthReadyResponse.parseAsync(data),
+    url: '/ready',
     ...options,
   });

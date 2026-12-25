@@ -22,7 +22,7 @@ A push to `main` runs the checks, then builds and signs two images: `ghcr.io/uye
 | `uyecast-server` | 10001 | 8030 | `uyecast` (internal), `postgres-net`, `auth-net`, `gate-net`, `telemetry-net` |
 | `uyecast-client` | 101 (`nginx`) | 8080, published as `127.0.0.1:8018` | `uyecast` (internal), a non-internal network for the port |
 
-Both run with a read-only root filesystem, a tmpfs on `/tmp`, `cap_drop: [ALL]`, and `no-new-privileges`. Neither needs a volume. Healthchecks are part of the images. `GET /ready` of the server also checks Postgres.
+Both run with a read-only root filesystem, a tmpfs on `/tmp`, `cap_drop: [ALL]`, and `no-new-privileges`. Neither needs a volume. Healthchecks are part of the images. `GET /ready` of the server also checks Postgres, and reports the uyecat catalogue without failing on it. `UYECAST_DEMO_AUDIO_DIR` stays unset in production.
 
 ## Database
 
@@ -33,6 +33,9 @@ Database `uyecast` with two roles, provisioned by infra-postgres:
 | `uyecast_owner` | owns the database; runs the migrations at server start |
 | `uyecast_app` | runtime; row access to the tables of the owner |
 
+The server also reads the schema `published` of the database `uyecat` as `uyecast_app`. PgBouncer
+must serve `uyecat` to that role, and the role must exist before uyecat's grant migration runs.
+
 ## Settings
 
 Secrets are marked; [README "Credentials"](../README.md#credentials) explains them. All server settings are listed in [server/.env.example](../server/.env.example), client settings in [client/.env.example](../client/.env.example).
@@ -42,6 +45,7 @@ Secrets are marked; [README "Credentials"](../README.md#credentials) explains th
 | server | `UYECAST_ENVIRONMENT` | `production` |
 | | `UYECAST_DATABASE__URL` | secret, role `uyecast_app` at `pgbouncer:6432/uyecast`, `postgresql+asyncpg://` |
 | | `UYECAST_DATABASE__MIGRATION_URL` | secret, role `uyecast_owner` at `postgres:5432/uyecast`, `postgresql+psycopg://`; past PgBouncer |
+| | `UYECAST_CATALOG__URL` | secret, role `uyecast_app` at `pgbouncer:6432/uyecat`, `postgresql+asyncpg://`; optional, read-only |
 | | `UYECAST_ALLOWED_HOSTS` | `["cast.uye.rocks","uyecast-server"]` |
 | | `UYECAST_KEYCLOAK__ISSUER` | `https://auth.uye.rocks/realms/uye` |
 | | `UYECAST_KEYCLOAK__INTERNAL_URL` | `http://keycloak:8080/realms/uye` |

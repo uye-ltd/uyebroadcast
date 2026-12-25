@@ -1,7 +1,7 @@
 # API
 
 - `src/app/main.py` defines the `create_app(settings)` factory (run with `uvicorn app.main:create_app --factory`) and owns lifespan startup and shutdown: it opens the container and yields it as request state; HTTP providers read it from the current `Request`. It also serves `/metrics`.
-- `src/app/api/health.py` provides `/live` and `/ready`. `/live` never touches external resources; `/ready` checks the database and answers 503 with `"database": "unavailable"` when it fails.
+- `src/app/api/health.py` provides `/live` and `/ready`. `/live` never touches external resources; `/ready` checks the database and answers 503 with `"database": "unavailable"` when it fails; the optional catalogue is reported but never fails it.
 - Versioned routers and wire schemas go in `src/app/api/v1/`, aggregated in `api/v1/__init__.py` (`/api/v1`). Keep routes thin: validate input, call a use case, map the result.
 - Operation IDs are `<first tag>-<route name>`. The client is generated from the schema: after changing routes or schemas, run `pnpm api:generate` in `client/`.
 - `src/app/api/dev_auth.py` is the demo login; it stays out of the OpenAPI schema.

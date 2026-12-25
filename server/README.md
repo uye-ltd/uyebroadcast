@@ -14,6 +14,8 @@ uv run poe serve    # http://127.0.0.1:8030
 uv run poe check
 ```
 
+The track catalogue and demo audio are optional: [docs/catalogue.md](docs/catalogue.md).
+
 Startup applies pending migrations. `/live`, `/ready` and `/metrics` need no login; `/api/v1` is
 open to editors only.
 
@@ -29,6 +31,13 @@ The values in `.env.example` are for a local database only.
    `postgresql+asyncpg://<app role>:<password>@<host>:5432/uyecast`.
 3. Set `UYECAST_DATABASE__MIGRATION_URL` to
    `postgresql+psycopg://<owner role>:<password>@<host>:5432/uyecast`.
+
+### Catalogue
+
+1. In the uyecat database, give a role (in production `uyecast_app`) `CONNECT`, `USAGE` on the
+   schema `published` and `SELECT` on its views; uyecat's migrations grant them to `uyecast_app`
+   when the role exists.
+2. Set `UYECAST_CATALOG__URL` to `postgresql+asyncpg://<role>:<password>@<host>:5432/uyecat`.
 
 ### Login
 

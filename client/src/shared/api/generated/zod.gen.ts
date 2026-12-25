@@ -2,19 +2,249 @@
 
 import * as z from 'zod';
 
-export const zMeResponse = z.object({
-  username: z.string(),
-  roles: z.array(z.string()),
+export const zDuration = z.int().gte(0).lte(2147483647);
+
+export const zFacetKind = z.enum(['tag', 'label']);
+
+/**
+ * FacetOut
+ *
+ * A tag or label suggestion.
+ */
+export const zFacetOut = z.object({
+  key: z.string(),
+  kind: zFacetKind,
+  name: z.string(),
+  tracks: z.int(),
 });
 
+/**
+ * FacetList
+ *
+ * Suggestions, the most used first.
+ */
+export const zFacetList = z.object({
+  items: z.array(zFacetOut),
+});
+
+/**
+ * Me
+ *
+ * The signed-in editor.
+ */
+export const zMe = z.object({
+  roles: z.array(z.string()),
+  username: z.string().nullable(),
+});
+
+/**
+ * Problem
+ *
+ * RFC 9457 problem details returned for every error response.
+ */
 export const zProblem = z.object({
-  type: z.string().optional(),
-  title: z.string(),
-  status: z.int(),
+  code: z.string().nullish(),
   detail: z.unknown().optional(),
+  errors: z.array(z.record(z.string(), z.unknown())).nullish(),
+  instance: z.string().nullish(),
+  request_id: z.string().nullish(),
+  status: z.int(),
+  title: z.string(),
+  type: z.string().optional().default('about:blank'),
+});
+
+export const zSource = z.enum(['spotify', 'bandcamp']);
+
+/**
+ * ReleaseOut
+ *
+ * A release; `incomplete` when the catalogue holds fewer tracks than it declares.
+ */
+export const zReleaseOut = z.object({
+  artists: z.array(z.string()),
+  cover_url: z.string().nullable(),
+  duration_ms: z.int().nullable(),
+  incomplete: z.boolean(),
+  is_main: z.boolean(),
+  label: z.string().nullable(),
+  label_key: z.string().nullable(),
+  release_key: z.string(),
+  released: z.string().nullable(),
+  source: zSource,
+  title: z.string(),
+  total_tracks: z.int().nullable(),
+  track_count: z.int(),
+  type: z.string().nullable(),
+  url: z.string().nullable(),
+  year: z.int().nullable(),
+});
+
+/**
+ * ReleasePage
+ *
+ * One page of releases.
+ */
+export const zReleasePage = z.object({
+  items: z.array(zReleaseOut),
+  next_cursor: z.string().nullable(),
+});
+
+export const zText = z
+  .string()
+  .max(200)
+  .regex(/^[^\x00]*$/);
+
+/**
+ * TrackOut
+ *
+ * A catalogue track.
+ */
+export const zTrackOut = z.object({
+  artists: z.array(z.string()),
+  cover_url: z.string().nullable(),
+  duration_ms: z.int().nullable(),
+  isrc: z.string().nullable(),
+  key: z.string(),
+  label: z.string().nullable(),
+  playable: z.boolean(),
+  release_title: z.string().nullable(),
+  title: z.string(),
+  track_id: z.int(),
+  year: z.int().nullable(),
+});
+
+/**
+ * ReleaseTrackOut
+ *
+ * One position of a release.
+ */
+export const zReleaseTrackOut = z.object({
+  disc_number: z.int().nullable(),
+  position: z.int(),
+  track: zTrackOut,
+  track_number: z.int().nullable(),
+});
+
+/**
+ * ReleaseDetailOut
+ *
+ * A release with its tracks.
+ */
+export const zReleaseDetailOut = z.object({
+  artists: z.array(z.string()),
+  cover_url: z.string().nullable(),
+  duration_ms: z.int().nullable(),
+  incomplete: z.boolean(),
+  is_main: z.boolean(),
+  label: z.string().nullable(),
+  label_key: z.string().nullable(),
+  release_key: z.string(),
+  released: z.string().nullable(),
+  source: zSource,
+  title: z.string(),
+  total_tracks: z.int().nullable(),
+  track_count: z.int(),
+  tracks: z.array(zReleaseTrackOut),
+  type: z.string().nullable(),
+  url: z.string().nullable(),
+  year: z.int().nullable(),
+});
+
+/**
+ * TrackPage
+ *
+ * One page of tracks.
+ */
+export const zTrackPage = z.object({
+  items: z.array(zTrackOut),
+  next_cursor: z.string().nullable(),
+});
+
+export const zYear = z.int().gte(0).lte(9999);
+
+export const zAudioTrackPath = z.object({
+  key: z.string().max(300),
 });
 
 /**
  * Successful Response
  */
-export const zReadMeResponse = zMeResponse;
+export const zAudioTrackResponse = z.string();
+
+export const zCatalogueFacetsQuery = z.object({
+  kind: z.enum(['tag', 'label']),
+  q: z
+    .string()
+    .max(200)
+    .regex(/^[^\x00]*$/)
+    .nullish(),
+  limit: z.int().gte(1).lte(100).optional().default(20),
+});
+
+/**
+ * Successful Response
+ */
+export const zCatalogueFacetsResponse = zFacetList;
+
+export const zCatalogueReleasesQuery = z.object({
+  cursor: z.string().max(2000).nullish(),
+  limit: z.int().gte(1).lte(100).optional().default(50),
+  q: zText.nullish(),
+  year: zYear.nullish(),
+  label: zText.nullish(),
+  main_only: z.boolean().optional().default(true),
+});
+
+/**
+ * Successful Response
+ */
+export const zCatalogueReleasesResponse = zReleasePage;
+
+export const zCatalogueReleasePath = z.object({
+  source: z.enum(['spotify', 'bandcamp']),
+  release_key: z
+    .string()
+    .max(300)
+    .regex(/^[^\x00]*$/),
+});
+
+/**
+ * Successful Response
+ */
+export const zCatalogueReleaseResponse = zReleaseDetailOut;
+
+export const zCatalogueTracksQuery = z.object({
+  cursor: z.string().max(2000).nullish(),
+  limit: z.int().gte(1).lte(100).optional().default(50),
+  q: zText.nullish(),
+  tags: z.array(zText).max(50).optional(),
+  label_keys: z.array(zText).max(50).optional(),
+  year_from: zYear.nullish(),
+  year_to: zYear.nullish(),
+  duration_min_ms: zDuration.nullish(),
+  duration_max_ms: zDuration.nullish(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCatalogueTracksResponse = zTrackPage;
+
+/**
+ * Successful Response
+ */
+export const zMeProfileResponse = zMe;
+
+/**
+ * Response Health-Live
+ *
+ * Successful Response
+ */
+export const zHealthLiveResponse = z.record(z.string(), z.string());
+
+/**
+ * Response Health-Ready
+ *
+ * Successful Response
+ */
+export const zHealthReadyResponse = z.record(z.string(), z.unknown());

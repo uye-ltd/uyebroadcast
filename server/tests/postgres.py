@@ -3,6 +3,7 @@
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Final
 
 import psycopg
@@ -14,6 +15,9 @@ from app.infra.models import Base
 
 URL_VARIABLE: Final[str] = "UYECAST_TEST_DATABASE_URL"
 IMAGE: Final[str] = "postgres:18"
+
+# A copy of uyecat's read contract with a little data.
+PUBLISHED_SQL: Final[Path] = Path(__file__).with_name("published.sql")
 
 # Durability is irrelevant for throwaway test data.
 FAST_COMMAND: Final[str] = "postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off"
@@ -43,6 +47,14 @@ def create_database(server: str, prefix: str) -> str:
     with admin(server) as connection:
         connection.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
     return database_url(server, name)
+
+
+def create_catalogue(server: str) -> str:
+    """Create a database with the `published` schema and return its runtime URL."""
+    url = create_database(server, "uyecast_catalogue")
+    with psycopg.connect(libpq_url(url), autocommit=True) as connection:
+        connection.execute(PUBLISHED_SQL.read_bytes())
+    return url
 
 
 def drop_database(server: str, url: str) -> None:

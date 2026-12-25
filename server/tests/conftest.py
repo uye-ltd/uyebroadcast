@@ -11,7 +11,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
-from app.config import DatabaseSettings, ScheduleSettings, Settings
+from app.config import CatalogSettings, DatabaseSettings, ScheduleSettings, Settings
+from app.infra.catalogue import SqlCatalogue
 from app.infra.db import Database, upgrade_database
 from app.main import create_app
 from tests import postgres
@@ -97,6 +98,29 @@ async def database(database_settings: DatabaseSettings) -> AsyncIterator[Databas
     await database.open()
     yield database
     await database.close()
+
+
+@pytest.fixture(scope="session")
+def catalogue_url(postgres_server: str) -> Iterator[str]:
+    """Runtime URL of a test catalogue; tests only read it."""
+    url = postgres.create_catalogue(postgres_server)
+    yield url
+    postgres.drop_database(postgres_server, url)
+
+
+@pytest.fixture
+def catalogue_settings(catalogue_url: str) -> CatalogSettings:
+    """Catalogue settings pointing at the test catalogue."""
+    return CatalogSettings(url=SecretStr(catalogue_url))
+
+
+@pytest.fixture
+async def catalogue(catalogue_settings: CatalogSettings) -> AsyncIterator[SqlCatalogue]:
+    """Open the test catalogue for one test."""
+    catalogue = SqlCatalogue(catalogue_settings)
+    catalogue.open()
+    yield catalogue
+    await catalogue.close()
 
 
 @pytest.fixture(autouse=True)

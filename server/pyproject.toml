@@ -270,7 +270,7 @@ exhaustive = true
 name = "Service modules layers"
 type = "layers"
 containers = ["app.services"]
-layers = ["identity | unit_of_work", "errors"]
+layers = ["audio | catalogue | identity | unit_of_work", "errors"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
@@ -284,7 +284,7 @@ exhaustive = true
 name = "API dependency providers layers"
 type = "layers"
 containers = ["app.api.dependencies"]
-layers = ["config | database | identity", "container"]
+layers = ["catalogue | config | database | identity", "container"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
@@ -298,14 +298,14 @@ exhaustive = true
 name = "Infrastructure modules layers"
 type = "layers"
 containers = ["app.infra"]
-layers = ["db | keycloak | scheduler", "models"]
+layers = ["catalogue", "db | demo_audio | keycloak | scheduler", "models"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
 name = "API v1 modules layers"
 type = "layers"
 containers = ["app.api.v1"]
-layers = ["me", "schemas"]
+layers = ["audio | catalogue | me", "schemas"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]

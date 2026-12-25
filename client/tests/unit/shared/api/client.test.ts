@@ -8,7 +8,7 @@ import {
   isTransientError,
   NetworkError,
 } from '@/shared/api/errors';
-import { readMe } from '@/shared/api/generated';
+import { meProfile } from '@/shared/api/generated';
 
 const ME = { username: 'editor', roles: ['editor'] };
 
@@ -25,7 +25,7 @@ describe('createApiClient', () => {
       createRequestId: () => 'req-1',
     });
 
-    const { data } = await readMe({ client });
+    const { data } = await meProfile({ client });
 
     expect(data).toEqual(ME);
     const request = fetchMock.mock.calls[0]?.[0] as Request;
@@ -37,7 +37,7 @@ describe('createApiClient', () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(ME));
     const client = createApiClient({ baseUrl: 'https://api.example.com', fetch: fetchMock });
 
-    await readMe({ client, headers: { [REQUEST_ID_HEADER]: 'given' } });
+    await meProfile({ client, headers: { [REQUEST_ID_HEADER]: 'given' } });
 
     const request = fetchMock.mock.calls[0]?.[0] as Request;
     expect(request.headers.get(REQUEST_ID_HEADER)).toBe('given');
@@ -54,7 +54,7 @@ describe('createApiClient', () => {
       createRequestId: () => 'req-2',
     });
 
-    const error: unknown = await readMe({ client }).catch((caught: unknown) => caught);
+    const error: unknown = await meProfile({ client }).catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 404, problem, requestId: 'req-2', message: 'Not Found' });
@@ -68,7 +68,7 @@ describe('createApiClient', () => {
       .mockResolvedValue(new Response('upstream down', { status: 502 }));
     const client = createApiClient({ baseUrl: 'https://api.example.com', fetch: fetchMock });
 
-    const error: unknown = await readMe({ client }).catch((caught: unknown) => caught);
+    const error: unknown = await meProfile({ client }).catch((caught: unknown) => caught);
 
     expect(error).toMatchObject({
       status: 502,
@@ -81,7 +81,7 @@ describe('createApiClient', () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(jsonResponse({ username: 1 }));
     const client = createApiClient({ baseUrl: 'https://api.example.com', fetch: fetchMock });
 
-    const error: unknown = await readMe({ client }).catch((caught: unknown) => caught);
+    const error: unknown = await meProfile({ client }).catch((caught: unknown) => caught);
 
     expect(error).not.toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ name: 'ZodError' });
@@ -92,7 +92,7 @@ describe('createApiClient', () => {
     const fetchMock = vi.fn<typeof fetch>().mockRejectedValue(cause);
     const client = createApiClient({ baseUrl: 'https://api.example.com', fetch: fetchMock });
 
-    const error: unknown = await readMe({ client }).catch((caught: unknown) => caught);
+    const error: unknown = await meProfile({ client }).catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(NetworkError);
     expect(error).toMatchObject({ cause });
@@ -103,7 +103,7 @@ describe('createApiClient', () => {
     const fetchMock = vi.fn<typeof fetch>().mockRejectedValue(cause);
     const client = createApiClient({ baseUrl: 'https://api.example.com', fetch: fetchMock });
 
-    await expect(readMe({ client })).rejects.toBe(cause);
+    await expect(meProfile({ client })).rejects.toBe(cause);
   });
 });
 
