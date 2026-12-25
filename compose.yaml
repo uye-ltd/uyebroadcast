@@ -1,0 +1,112 @@
+# The production-like stack from built images, on http://127.0.0.1:8032:
+#   docker compose up --build --detach --wait
+# `docker compose up -d postgres` starts only the Postgres of the native workflow (127.0.0.1:5435).
+# RabbitMQ is reserved for the exchange with uyeradio: `docker compose --profile broker up -d rabbitmq`.
+# Every password here is a local one; production secrets never enter the repository.
+name: uyecast
+
+# The hardening of the production containers.
+x-hardening: &hardening
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 200
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  postgres:
+    image: postgres:18
+    ports:
+      - "127.0.0.1:${UYECAST_POSTGRES_PORT:-5435}:5432"
+    environment:
+      # Local development passwords only; production roles come from infra-postgres.
+      POSTGRES_PASSWORD: ${UYECAST_POSTGRES_PASSWORD:-postgres}
+      UYECAST_OWNER_PASSWORD: ${UYECAST_OWNER_PASSWORD:-uyecast_owner}
+      UYECAST_APP_PASSWORD: ${UYECAST_APP_PASSWORD:-uyecast_app}
+    volumes:
+      - postgres:/var/lib/postgresql
+      - ./scripts/postgres/init-tenant.sh:/docker-entrypoint-initdb.d/10-tenant.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "--host", "127.0.0.1", "--username", "postgres", "--dbname", "uyecast"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    networks: [db, local]
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine@sha256:6d46b6db6905068152b2930d3301ec7a8ab5ed4b287e2c8f57f23c86a338cd5a
+    profiles: [broker]
+    # The node name, and with it the data directory, follows the host name.
+    hostname: rabbitmq
+    ports:
+      - "127.0.0.1:${UYECAST_RABBITMQ_PORT:-5673}:5672"
+      - "127.0.0.1:${UYECAST_RABBITMQ_MANAGEMENT_PORT:-15673}:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: uyecast
+      RABBITMQ_DEFAULT_PASS: ${UYECAST_RABBITMQ_PASSWORD:-uyecast}
+    volumes:
+      - rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    networks: [broker, local]
+
+  server:
+    <<: *hardening
+    image: ${UYECAST_IMAGE_PREFIX:-uyecast}-server:${UYECAST_IMAGE_TAG:-local}
+    build: ./server
+    environment:
+      UYECAST_ENVIRONMENT: ${UYECAST_ENVIRONMENT:-production}
+      # Passed on only when set, and refused in production: the passwordless local login.
+      UYECAST_DEV_USER:
+      UYECAST_DATABASE__URL: postgresql+asyncpg://uyecast_app:${UYECAST_APP_PASSWORD:-uyecast_app}@postgres:5432/uyecast
+      UYECAST_DATABASE__MIGRATION_URL: postgresql+psycopg://uyecast_owner:${UYECAST_OWNER_PASSWORD:-uyecast_owner}@postgres:5432/uyecast
+      UYECAST_ALLOWED_HOSTS: ${UYECAST_ALLOWED_HOSTS:-["localhost","127.0.0.1","server"]}
+    healthcheck:
+      interval: 5s
+    mem_limit: 512m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [app, db]
+
+  client:
+    <<: *hardening
+    image: ${UYECAST_IMAGE_PREFIX:-uyecast}-client:${UYECAST_IMAGE_TAG:-local}
+    build: ./client
+    ports:
+      - "127.0.0.1:${UYECAST_CLIENT_PORT:-8032}:8080"
+    healthcheck:
+      interval: 5s
+    mem_limit: 128m
+    depends_on:
+      server:
+        condition: service_healthy
+    networks: [app, public]
+
+volumes:
+  postgres:
+  rabbitmq:
+
+networks:
+  # No way out and no published ports: client to server, Postgres, and the broker.
+  app:
+    internal: true
+  db:
+    internal: true
+  broker:
+    internal: true
+  # Docker publishes ports only on networks that are not internal.
+  public:
+  local:
