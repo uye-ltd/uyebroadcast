@@ -53,6 +53,28 @@ const programmesRoute = createRoute({
   component: lazyRouteComponent(() => import('@/pages/programmes'), 'ProgrammesPage'),
 });
 
+const programmeRoute = createRoute({
+  getParentRoute: () => editorRoute,
+  path: '/programmes/$programmeId',
+  head: title('Programme'),
+  component: lazyRouteComponent(async () => {
+    const { ProgrammePage } = await import('@/pages/programme');
+    return {
+      Route: () => <ProgrammePage programmeId={programmeRoute.useParams().programmeId} />,
+    };
+  }, 'Route'),
+});
+
+const episodeRoute = createRoute({
+  getParentRoute: () => editorRoute,
+  path: '/programmes/$programmeId/episodes/$episodeId',
+  head: title('Episode'),
+  component: lazyRouteComponent(async () => {
+    const { EpisodePage } = await import('@/pages/episode');
+    return { Route: () => <EpisodePage episodeId={episodeRoute.useParams().episodeId} /> };
+  }, 'Route'),
+});
+
 const rulesRoute = createRoute({
   getParentRoute: () => editorRoute,
   path: '/rules',
@@ -110,6 +132,8 @@ const routeTree = rootRoute.addChildren([
   editorRoute.addChildren([
     scheduleRoute,
     programmesRoute,
+    programmeRoute,
+    episodeRoute,
     rulesRoute,
     channelsRoute,
     archiveRoute,

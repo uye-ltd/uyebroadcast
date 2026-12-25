@@ -1,15 +1,14 @@
-import { createMemoryHistory } from '@tanstack/react-router';
-import { render, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { App } from '@/app/app';
 import type { AppDependencies } from '@/app/composition/dependencies';
 import type { Session, SessionRepository } from '@/entities/session';
 import { APP_NAME } from '@/shared/config';
 import { createNoopLogger } from '@/shared/lib/logger';
 import type { Logger } from '@/shared/lib/logger';
 import { createTestQueryClient } from '@tests/support';
+import { renderApp } from '@tests/support/app';
 
 const EDITOR: Session = { status: 'editor', username: 'editor', roles: ['editor'] };
 
@@ -17,21 +16,18 @@ function sessionOf(session: Session): SessionRepository {
   return { me: () => Promise.resolve(session), signOut: () => Promise.resolve() };
 }
 
-function renderApp(path: string, overrides: Partial<AppDependencies> = {}): void {
-  const dependencies: AppDependencies = {
+function renderAs(path: string, overrides: Partial<AppDependencies> = {}): void {
+  renderApp(path, {
     logger: createNoopLogger(),
     queryClient: createTestQueryClient(),
     sessionRepository: sessionOf(EDITOR),
     ...overrides,
-  };
-  render(
-    <App dependencies={dependencies} history={createMemoryHistory({ initialEntries: [path] })} />,
-  );
+  });
 }
 
 describe('App', () => {
   it('shows the schedule to an editor', async () => {
-    renderApp('/');
+    renderAs('/');
 
     expect(await screen.findByRole('heading', { name: 'Schedule' })).toBeVisible();
     await waitFor(() => {
@@ -48,14 +44,14 @@ describe('App', () => {
     ['/_kit', 'Components'],
     ['/_kit/day', 'Thursday 25 December'],
   ])('opens %s inside the frame', async (path, heading) => {
-    renderApp(path);
+    renderAs(path);
 
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeVisible();
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeVisible();
   });
 
   it('moves between sections and marks the current one', async () => {
-    renderApp('/');
+    renderAs('/');
 
     await userEvent.click(await screen.findByRole('link', { name: 'Programmes' }));
 
@@ -72,7 +68,7 @@ describe('App', () => {
       .fn<SessionRepository['me']>()
       .mockResolvedValueOnce(EDITOR)
       .mockResolvedValue({ status: 'anonymous' });
-    renderApp('/', { sessionRepository: { ...sessionOf(EDITOR), me } });
+    renderAs('/', { sessionRepository: { ...sessionOf(EDITOR), me } });
 
     await userEvent.click(await screen.findByRole('button', { name: 'editor' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Sign out' }));
@@ -81,7 +77,7 @@ describe('App', () => {
   });
 
   it('asks a visitor to sign in and return', async () => {
-    renderApp('/', { sessionRepository: sessionOf({ status: 'anonymous' }) });
+    renderAs('/', { sessionRepository: sessionOf({ status: 'anonymous' }) });
 
     expect(await screen.findByRole('link', { name: 'Sign in' })).toHaveAttribute(
       'href',
@@ -90,7 +86,7 @@ describe('App', () => {
   });
 
   it('refuses an account without access', async () => {
-    renderApp('/', { sessionRepository: sessionOf({ status: 'forbidden' }) });
+    renderAs('/', { sessionRepository: sessionOf({ status: 'forbidden' }) });
 
     expect(await screen.findByRole('heading', { name: 'No access' })).toBeVisible();
   });
@@ -100,7 +96,7 @@ describe('App', () => {
       .fn<SessionRepository['me']>()
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValue(EDITOR);
-    renderApp('/', { sessionRepository: { ...sessionOf(EDITOR), me } });
+    renderAs('/', { sessionRepository: { ...sessionOf(EDITOR), me } });
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not check your session');
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
@@ -109,7 +105,7 @@ describe('App', () => {
   });
 
   it('renders the not-found page for unknown URLs', async () => {
-    renderApp('/missing');
+    renderAs('/missing');
 
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeVisible();
     await waitFor(() => {
@@ -124,7 +120,7 @@ describe('App', () => {
     // React reports the render error to the console before the error component takes over.
     vi.mocked(console.error).mockImplementation(() => undefined);
     vi.mocked(console.warn).mockImplementation(() => undefined);
-    renderApp('/', { logger, sessionRepository: { ...sessionOf(EDITOR), me } });
+    renderAs('/', { logger, sessionRepository: { ...sessionOf(EDITOR), me } });
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong');
     expect(logger.error).toHaveBeenCalledWith(

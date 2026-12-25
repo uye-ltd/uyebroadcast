@@ -12,6 +12,9 @@ import {
 } from './client';
 import { client } from './client.gen';
 import type {
+  AiredListData,
+  AiredListErrors,
+  AiredListResponses,
   AudioTrackData,
   AudioTrackErrors,
   AudioTrackResponses,
@@ -72,6 +75,48 @@ import type {
   CoversUploadData,
   CoversUploadErrors,
   CoversUploadResponses,
+  DaysBuildData,
+  DaysBuildErrors,
+  DaysBuildResponses,
+  DaysCalendarData,
+  DaysCalendarErrors,
+  DaysCalendarResponses,
+  DaysChangeSlotData,
+  DaysChangeSlotErrors,
+  DaysChangeSlotResponses,
+  DaysDeleteAiringData,
+  DaysDeleteAiringErrors,
+  DaysDeleteAiringResponses,
+  DaysGetAiringData,
+  DaysGetAiringErrors,
+  DaysGetAiringResponses,
+  DaysGetData,
+  DaysGetDateData,
+  DaysGetDateErrors,
+  DaysGetDateResponses,
+  DaysGetErrors,
+  DaysGetResponses,
+  DaysInsertAiringData,
+  DaysInsertAiringErrors,
+  DaysInsertAiringResponses,
+  DaysRebuildData,
+  DaysRebuildErrors,
+  DaysRebuildResponses,
+  DaysRefreshAiringData,
+  DaysRefreshAiringErrors,
+  DaysRefreshAiringResponses,
+  DaysReplaceEpisodeData,
+  DaysReplaceEpisodeErrors,
+  DaysReplaceEpisodeResponses,
+  DaysReplaceTracksData,
+  DaysReplaceTracksErrors,
+  DaysReplaceTracksResponses,
+  DaysSendData,
+  DaysSendErrors,
+  DaysSendResponses,
+  DaysSwapAiringsData,
+  DaysSwapAiringsErrors,
+  DaysSwapAiringsResponses,
   EpisodesAddReleaseData,
   EpisodesAddReleaseErrors,
   EpisodesAddReleaseResponses,
@@ -128,6 +173,8 @@ import type {
   ProgrammesUpdateResponses,
 } from './types.gen';
 import {
+  zAiredListQuery,
+  zAiredListResponse,
   zAudioTrackPath,
   zAudioTrackResponse,
   zCatalogueFacetsQuery,
@@ -175,6 +222,41 @@ import {
   zCoversThumbnailPath,
   zCoversUploadBody,
   zCoversUploadResponse,
+  zDaysBuildPath,
+  zDaysBuildResponse,
+  zDaysCalendarQuery,
+  zDaysCalendarResponse,
+  zDaysChangeSlotBody,
+  zDaysChangeSlotPath,
+  zDaysChangeSlotResponse,
+  zDaysDeleteAiringPath,
+  zDaysDeleteAiringQuery,
+  zDaysDeleteAiringResponse,
+  zDaysGetAiringPath,
+  zDaysGetAiringResponse,
+  zDaysGetDatePath,
+  zDaysGetDateResponse,
+  zDaysGetPath,
+  zDaysGetResponse,
+  zDaysInsertAiringBody,
+  zDaysInsertAiringPath,
+  zDaysInsertAiringResponse,
+  zDaysRebuildBody,
+  zDaysRebuildPath,
+  zDaysRebuildResponse,
+  zDaysRefreshAiringBody,
+  zDaysRefreshAiringPath,
+  zDaysRefreshAiringResponse,
+  zDaysReplaceEpisodeBody,
+  zDaysReplaceEpisodePath,
+  zDaysReplaceEpisodeResponse,
+  zDaysReplaceTracksBody,
+  zDaysReplaceTracksPath,
+  zDaysReplaceTracksResponse,
+  zDaysSendResponse,
+  zDaysSwapAiringsBody,
+  zDaysSwapAiringsPath,
+  zDaysSwapAiringsResponse,
   zEpisodesAddReleaseBody,
   zEpisodesAddReleasePath,
   zEpisodesAddReleaseResponse,
@@ -233,6 +315,28 @@ export type Options<
    */
   meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
+
+/**
+ * List
+ *
+ * Return the tracks that went on air, the newest first.
+ */
+export const airedList = <ThrowOnError extends boolean = false>(
+  options?: Options<AiredListData, ThrowOnError>,
+): RequestResult<AiredListResponses, AiredListErrors, ThrowOnError> =>
+  (options?.client ?? client).get<AiredListResponses, AiredListErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: z.never().optional(),
+          query: zAiredListQuery.optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zAiredListResponse.parseAsync(data),
+    url: '/api/v1/aired',
+    ...options,
+  });
 
 /**
  * Track
@@ -553,6 +657,290 @@ export const channelsReplaceDate = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * Get
+ *
+ * Return the day of a channel, without tracks.
+ */
+export const daysGet = <ThrowOnError extends boolean = false>(
+  options: Options<DaysGetData, ThrowOnError>,
+): RequestResult<DaysGetResponses, DaysGetErrors, ThrowOnError> =>
+  (options.client ?? client).get<DaysGetResponses, DaysGetErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zDaysGetPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zDaysGetResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/days/{on}',
+    ...options,
+  });
+
+/**
+ * Build
+ *
+ * Build a day by the rules, from today up to 14 days ahead.
+ */
+export const daysBuild = <ThrowOnError extends boolean = false>(
+  options: Options<DaysBuildData, ThrowOnError>,
+): RequestResult<DaysBuildResponses, DaysBuildErrors, ThrowOnError> =>
+  (options.client ?? client).post<DaysBuildResponses, DaysBuildErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zDaysBuildPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zDaysBuildResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/days/{on}',
+    ...options,
+  });
+
+/**
+ * Insert Airing
+ *
+ * Put an episode into a hole, or in place of the airings the body names.
+ */
+export const daysInsertAiring = <ThrowOnError extends boolean = false>(
+  options: Options<DaysInsertAiringData, ThrowOnError>,
+): RequestResult<DaysInsertAiringResponses, DaysInsertAiringErrors, ThrowOnError> =>
+  (options.client ?? client).post<DaysInsertAiringResponses, DaysInsertAiringErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zDaysInsertAiringBody,
+          path: zDaysInsertAiringPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zDaysInsertAiringResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/days/{on}/airings',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Delete Airing
+ *
+ * Remove an airing, leaving a hole.
+ */
+export const daysDeleteAiring = <ThrowOnError extends boolean = false>(
+  options: Options<DaysDeleteAiringData, ThrowOnError>,
+): RequestResult<DaysDeleteAiringResponses, DaysDeleteAiringErrors, ThrowOnError> =>
+  (options.client ?? client).delete<
+    DaysDeleteAiringResponses,
+    DaysDeleteAiringErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zDaysDeleteAiringPath,
+          query: zDaysDeleteAiringQuery,
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zDaysDeleteAiringResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/days/{on}/airings/{airing_id}',
+    ...options,
+  });
+
+/**
+ * Get Airing
+ *
+ * Return an airing with its tracks.
+ */
+export const daysGetAiring = <ThrowOnError extends boolean = false>(
+  options: Options<DaysGetAiringData, ThrowOnError>,
+): RequestResult<DaysGetAiringResponses, DaysGetAiringErrors, ThrowOnError> =>
+  (options.client ?? client).get<DaysGetAiringResponses, DaysGetAiringErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zDaysGetAiringPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zDaysGetAiringResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/days/{on}/airings/{airing_id}',
+    ...options,
+  });
+
+/**
+ * Change Slot
+ *
+ * Move or stretch an airing within free time, or change its start mode.
+ */
+export const daysChangeSlot = <ThrowOnError extends boolean = false>(
+  options: Options<DaysChangeSlotData, ThrowOnError>,
+): RequestResult<DaysChangeSlotResponses, DaysChangeSlotErrors, ThrowOnError> =>
+  (options.client ?? client).put<DaysChangeSlotResponses, DaysChangeSlotErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zDaysChangeSlotBody,
+          path: zDaysChangeSlotPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zDaysChangeSlotResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/days/{on}/airings/{airing_id}',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Replace Episode
+ *
+ * Air another episode in the same slot.
+ */
+export const daysReplaceEpisode = <ThrowOnError extends boolean = false>(
+  options: Options<DaysReplaceEpisodeData, ThrowOnError>,
+): RequestResult<DaysReplaceEpisodeResponses, DaysReplaceEpisodeErrors, ThrowOnError> =>
+  (options.client ?? client).put<
+    DaysReplaceEpisodeResponses,
+    DaysReplaceEpisodeErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zDaysReplaceEpisodeBody,
+          path: zDaysReplaceEpisodePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zDaysReplaceEpisodeResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/days/{on}/airings/{airing_id}/episode',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Refresh Airing
+ *
+ * Copy the current titles, cover and tracks of the episode into its airing.
+ */
+export const daysRefreshAiring = <ThrowOnError extends boolean = false>(
+  options: Options<DaysRefreshAiringData, ThrowOnError>,
+): RequestResult<DaysRefreshAiringResponses, DaysRefreshAiringErrors, ThrowOnError> =>
+  (options.client ?? client).post<
+    DaysRefreshAiringResponses,
+    DaysRefreshAiringErrors,
+    ThrowOnError
+  >({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zDaysRefreshAiringBody,
+          path: zDaysRefreshAiringPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zDaysRefreshAiringResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/days/{on}/airings/{airing_id}/refresh',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Swap Airings
+ *
+ * Exchange two airings; those between them shift when the lengths differ.
+ */
+export const daysSwapAirings = <ThrowOnError extends boolean = false>(
+  options: Options<DaysSwapAiringsData, ThrowOnError>,
+): RequestResult<DaysSwapAiringsResponses, DaysSwapAiringsErrors, ThrowOnError> =>
+  (options.client ?? client).post<DaysSwapAiringsResponses, DaysSwapAiringsErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zDaysSwapAiringsBody,
+          path: zDaysSwapAiringsPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zDaysSwapAiringsResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/days/{on}/airings/{airing_id}/swap',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
+ * Replace Tracks
+ *
+ * Replace the tracklist of an airing; its episode does not change.
+ */
+export const daysReplaceTracks = <ThrowOnError extends boolean = false>(
+  options: Options<DaysReplaceTracksData, ThrowOnError>,
+): RequestResult<DaysReplaceTracksResponses, DaysReplaceTracksErrors, ThrowOnError> =>
+  (options.client ?? client).put<DaysReplaceTracksResponses, DaysReplaceTracksErrors, ThrowOnError>(
+    {
+      requestValidator: async (data) =>
+        await z
+          .object({
+            body: zDaysReplaceTracksBody,
+            path: zDaysReplaceTracksPath,
+            query: z.never().optional(),
+          })
+          .parseAsync(data),
+      responseValidator: async (data) => await zDaysReplaceTracksResponse.parseAsync(data),
+      url: '/api/v1/channels/{channel_id}/days/{on}/airings/{airing_id}/tracks',
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...options.headers,
+      },
+    },
+  );
+
+/**
+ * Rebuild
+ *
+ * Draw a day again; locked airings stay, and manual ones unless told otherwise.
+ */
+export const daysRebuild = <ThrowOnError extends boolean = false>(
+  options: Options<DaysRebuildData, ThrowOnError>,
+): RequestResult<DaysRebuildResponses, DaysRebuildErrors, ThrowOnError> =>
+  (options.client ?? client).post<DaysRebuildResponses, DaysRebuildErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: zDaysRebuildBody,
+          path: zDaysRebuildPath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zDaysRebuildResponse.parseAsync(data),
+    url: '/api/v1/channels/{channel_id}/days/{on}/rebuild',
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+
+/**
  * Rules
  *
  * Return the weekly template and the special dates, with gaps and warnings.
@@ -728,6 +1116,72 @@ export const coversThumbnail = <ThrowOnError extends boolean = false>(
         })
         .parseAsync(data),
     url: '/api/v1/covers/{cover_id}/thumbnail',
+    ...options,
+  });
+
+/**
+ * Calendar
+ *
+ * Return the state of the built days between two dates, both included.
+ */
+export const daysCalendar = <ThrowOnError extends boolean = false>(
+  options: Options<DaysCalendarData, ThrowOnError>,
+): RequestResult<DaysCalendarResponses, DaysCalendarErrors, ThrowOnError> =>
+  (options.client ?? client).get<DaysCalendarResponses, DaysCalendarErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: z.never().optional(),
+          query: zDaysCalendarQuery,
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zDaysCalendarResponse.parseAsync(data),
+    url: '/api/v1/days',
+    ...options,
+  });
+
+/**
+ * Send
+ *
+ * Send the channel list and every ready day from today on to the radio again.
+ */
+export const daysSend = <ThrowOnError extends boolean = false>(
+  options?: Options<DaysSendData, ThrowOnError>,
+): RequestResult<DaysSendResponses, DaysSendErrors, ThrowOnError> =>
+  (options?.client ?? client).post<DaysSendResponses, DaysSendErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: z.never().optional(),
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zDaysSendResponse.parseAsync(data),
+    url: '/api/v1/days/send',
+    ...options,
+  });
+
+/**
+ * Get Date
+ *
+ * Return the days of all channels for one date, without tracks.
+ */
+export const daysGetDate = <ThrowOnError extends boolean = false>(
+  options: Options<DaysGetDateData, ThrowOnError>,
+): RequestResult<DaysGetDateResponses, DaysGetDateErrors, ThrowOnError> =>
+  (options.client ?? client).get<DaysGetDateResponses, DaysGetDateErrors, ThrowOnError>({
+    requestValidator: async (data) =>
+      await z
+        .object({
+          body: z.never().optional(),
+          path: zDaysGetDatePath,
+          query: z.never().optional(),
+        })
+        .parseAsync(data),
+    responseValidator: async (data) => await zDaysGetDateResponse.parseAsync(data),
+    url: '/api/v1/days/{on}',
     ...options,
   });
 
@@ -1152,7 +1606,7 @@ export const healthLive = <ThrowOnError extends boolean = false>(
 /**
  * Ready
  *
- * Report readiness; 503 only when the database does not answer, not the catalogue.
+ * Report readiness; 503 only when the database does not answer.
  */
 export const healthReady = <ThrowOnError extends boolean = false>(
   options?: Options<HealthReadyData, ThrowOnError>,

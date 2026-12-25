@@ -25,4 +25,11 @@ describe('readSecurityHeaders', () => {
   it('returns the production CSP with the page origin as the API origin', () => {
     expect(readSecurityHeaders()['Content-Security-Policy']).toContain("connect-src 'self';");
   });
+
+  it('allows track covers from the two hosts of the catalogue and no other', () => {
+    const policy = readSecurityHeaders()['Content-Security-Policy'];
+
+    expect(policy).toContain("img-src 'self' data: https://i.scdn.co https://f4.bcbits.com;");
+    expect(policy).toContain("media-src 'self';");
+  });
 });

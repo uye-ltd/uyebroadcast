@@ -89,10 +89,24 @@
 }
 
 /* Positioned, so that hidden text far down a page does not stretch the window. */
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--color-border);
+}
+
+/* The player is a section after the page. */
+.column:has(> section) {
+  --size-player-room: 4rem;
+}
+
 .main {
   position: relative;
   overflow: auto;
-  border-left: 1px solid var(--color-border);
+  flex: 1;
+  min-height: 0;
 }
 
 .main:focus-visible {
@@ -133,7 +147,7 @@
     margin-top: 0;
   }
 
-  .main {
+  .column {
     border-top: 1px solid var(--color-border);
     border-left: none;
   }

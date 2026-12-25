@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
 import { APP_NAME } from '@/shared/config';
+import { PlayerBar } from '@/widgets/player-bar';
 import { StationClock } from '@/widgets/station-clock';
 import { UserMenu } from '@/widgets/user-menu';
 
@@ -46,9 +47,12 @@ export function AppShell({
           <UserMenu username={username} />
         </div>
       </header>
-      <main id="content" tabIndex={-1} className={styles.main}>
-        {children}
-      </main>
+      <div className={styles.column}>
+        <main id="content" tabIndex={-1} className={styles.main}>
+          {children}
+        </main>
+        <PlayerBar />
+      </div>
     </div>
   );
 }

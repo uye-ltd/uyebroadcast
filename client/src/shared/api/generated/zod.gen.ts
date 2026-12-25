@@ -3,6 +3,54 @@
 import * as z from 'zod';
 
 /**
+ * AiredEpisodeOut
+ *
+ * The episode of an airing.
+ */
+export const zAiredEpisodeOut = z.object({
+  number: z.int(),
+  title: z.string().nullable(),
+});
+
+/**
+ * AiredProgrammeOut
+ *
+ * The programme of an airing.
+ */
+export const zAiredProgrammeOut = z.object({
+  slug: z.string(),
+  title: z.string(),
+});
+
+/**
+ * AiredOut
+ *
+ * A track that went on air; programme and episode are null when the airing is unknown.
+ */
+export const zAiredOut = z.object({
+  airing_id: z.uuid().nullable(),
+  artist: z.string(),
+  channel_id: z.int(),
+  episode: zAiredEpisodeOut.nullable(),
+  id: z.uuid(),
+  programme: zAiredProgrammeOut.nullable(),
+  received_at: z.iso.datetime(),
+  started_at: z.iso.datetime(),
+  title: z.string(),
+  track_key: z.string().nullable(),
+});
+
+/**
+ * AiredPage
+ *
+ * One page of plays.
+ */
+export const zAiredPage = z.object({
+  items: z.array(zAiredOut),
+  next_cursor: z.string().nullable(),
+});
+
+/**
  * Body_covers-upload
  */
 export const zBodyCoversUpload = z.object({
@@ -71,6 +119,49 @@ export const zCoverOut = z.object({
   width: z.int(),
 });
 
+export const zDayStatus = z.enum(['incomplete', 'ready']);
+
+/**
+ * DaySummaryOut
+ *
+ * The state of a day of a channel.
+ */
+export const zDaySummaryOut = z.object({
+  channel_id: z.int(),
+  date: z.iso.date(),
+  sent_version: z.int().nullable(),
+  status: zDayStatus,
+  version: z.int(),
+});
+
+/**
+ * CalendarOut
+ *
+ * The days that exist, by date and channel.
+ */
+export const zCalendarOut = z.object({
+  items: z.array(zDaySummaryOut),
+});
+
+export const zDayWarningCode = z.enum([
+  'no_tracks',
+  'unknown_durations',
+  'too_short',
+  'short_with_crossfade',
+]);
+
+/**
+ * DayWarningOut
+ *
+ * What is wrong with the tracks of an airing; a blocking warning keeps the day off the air.
+ */
+export const zDayWarningOut = z.object({
+  airing_id: z.uuid(),
+  blocking: z.boolean(),
+  code: zDayWarningCode,
+  start_minute: z.int(),
+});
+
 export const zDescription = z
   .string()
   .max(5000)
@@ -129,6 +220,20 @@ export const zFit = z.enum(['ok', 'short_with_noise', 'too_short']);
  */
 export const zGapOut = z.object({
   end_minute: z.int(),
+  start_minute: z.int(),
+});
+
+export const zHoleReason = z.enum(['uncovered', 'no_episode', 'missed', 'removed']);
+
+/**
+ * HoleOut
+ *
+ * Minutes without an airing; a blocking hole keeps the day off the air.
+ */
+export const zHoleOut = z.object({
+  blocking: z.boolean(),
+  end_minute: z.int(),
+  reason: zHoleReason,
   start_minute: z.int(),
 });
 
@@ -204,6 +309,15 @@ export const zRepeatOut = z.object({
   positions: z.array(z.int()),
 });
 
+/**
+ * SentOut
+ *
+ * How many messages were queued for the radio.
+ */
+export const zSentOut = z.object({
+  messages: z.int(),
+});
+
 export const zSlug = z
   .string()
   .max(64)
@@ -255,6 +369,115 @@ export const zSpecialDateIn = z.object({
 });
 
 export const zStartMode = z.enum(['soft', 'hard']);
+
+/**
+ * AiringDetailOut
+ *
+ * An airing with its tracks and the version of its day.
+ */
+export const zAiringDetailOut = z.object({
+  color: z.string(),
+  cover_id: z.uuid().nullable(),
+  day_version: z.int(),
+  effective_ms: z.int(),
+  end_minute: z.int(),
+  episode_id: z.uuid().nullable(),
+  episode_number: z.int(),
+  episode_title: z.string().nullable(),
+  fit: zFit,
+  id: z.uuid(),
+  locked: z.boolean(),
+  manual: z.boolean(),
+  outdated: z.boolean(),
+  programme_id: z.uuid().nullable(),
+  programme_slug: z.string(),
+  programme_title: z.string(),
+  repeats: z.array(zRepeatOut),
+  slot_ms: z.int(),
+  start_minute: z.int(),
+  start_mode: zStartMode,
+  total_ms: z.int(),
+  track_count: z.int(),
+  tracks: z.array(zEpisodeTrackOut),
+  without_duration_positions: z.array(z.int()),
+});
+
+/**
+ * AiringOut
+ *
+ * An airing; the titles, the colour and the cover are copies made when it was scheduled.
+ *
+ * `programme_id` and `episode_id` are null once the original is deleted. `outdated` tells that
+ * the episode changed after it was copied. `effective_ms` is `total_ms` less the crossfades
+ * of the channel between the tracks; `fit` compares it with the slot.
+ */
+export const zAiringOut = z.object({
+  color: z.string(),
+  cover_id: z.uuid().nullable(),
+  effective_ms: z.int(),
+  end_minute: z.int(),
+  episode_id: z.uuid().nullable(),
+  episode_number: z.int(),
+  episode_title: z.string().nullable(),
+  fit: zFit,
+  id: z.uuid(),
+  locked: z.boolean(),
+  manual: z.boolean(),
+  outdated: z.boolean(),
+  programme_id: z.uuid().nullable(),
+  programme_slug: z.string(),
+  programme_title: z.string(),
+  slot_ms: z.int(),
+  start_minute: z.int(),
+  start_mode: zStartMode,
+  total_ms: z.int(),
+  track_count: z.int(),
+});
+
+/**
+ * DayOut
+ *
+ * A day of a channel, in minutes from midnight UTC.
+ *
+ * Only a `ready` day is sent; while `sent_version` is lower than `version`, the radio keeps
+ * playing the sent one, or its rotation without any. Airings before `editable_from` are locked.
+ */
+export const zDayOut = z.object({
+  airings: z.array(zAiringOut),
+  built_at: z.iso.datetime(),
+  channel_id: z.int(),
+  date: z.iso.date(),
+  editable_from: z.int(),
+  holes: z.array(zHoleOut),
+  seed: z.int(),
+  sent_version: z.int().nullable(),
+  status: zDayStatus,
+  updated_at: z.iso.datetime(),
+  updated_by: z.string(),
+  version: z.int(),
+  warnings: z.array(zDayWarningOut),
+});
+
+/**
+ * ChannelDayOut
+ *
+ * A channel and its day; null when the day was never built.
+ */
+export const zChannelDayOut = z.object({
+  channel: zChannelOut,
+  day: zDayOut.nullable(),
+});
+
+/**
+ * DateOut
+ *
+ * The days of all channels for one date; `now` is the time of the server.
+ */
+export const zDateOut = z.object({
+  channels: z.array(zChannelDayOut),
+  date: z.iso.date(),
+  now: z.iso.datetime(),
+});
 
 /**
  * ProgrammeChangeOut
@@ -551,6 +774,31 @@ export const zUsageList = z.object({
 export const zVersion = z.int().gte(1).lte(2147483647);
 
 /**
+ * AiringEpisodeIn
+ *
+ * The episode to air instead.
+ */
+export const zAiringEpisodeIn = z.object({
+  episode_id: z.uuid(),
+  version: zVersion,
+});
+
+/**
+ * AiringIn
+ *
+ * An episode to put into a day; without an end it lasts as long as its programme.
+ *
+ * `replaces` lists the airings that may be removed to make room.
+ */
+export const zAiringIn = z.object({
+  end_minute: zMinute.nullish(),
+  episode_id: z.uuid(),
+  replaces: z.array(z.uuid()).max(1440).optional(),
+  start_minute: zMinute,
+  version: zVersion,
+});
+
+/**
  * ChannelUpdate
  *
  * New fields of a channel at the version they were read.
@@ -562,6 +810,15 @@ export const zChannelUpdate = z.object({
   sort_order: z.int().gte(-2147483647).lte(2147483647).optional().default(0),
   tags: z.array(zTag).max(100).optional(),
   title: zTitle,
+  version: zVersion,
+});
+
+/**
+ * DayVersionIn
+ *
+ * The version of the day that was read.
+ */
+export const zDayVersionIn = z.object({
   version: zVersion,
 });
 
@@ -596,6 +853,16 @@ export const zProgrammeUpdate = z.object({
 });
 
 /**
+ * RebuildIn
+ *
+ * How to draw a day again.
+ */
+export const zRebuildIn = z.object({
+  keep_manual: z.boolean().optional().default(true),
+  version: zVersion,
+});
+
+/**
  * ReleaseIn
  *
  * A release to append.
@@ -607,6 +874,28 @@ export const zReleaseIn = z.object({
     .regex(/^[^\x00]*$/),
   source: zSource,
   version: zVersion,
+});
+
+/**
+ * SlotIn
+ *
+ * The time and the start mode of an airing.
+ */
+export const zSlotIn = z.object({
+  end_minute: zMinute,
+  start_minute: zMinute,
+  start_mode: zStartMode,
+  version: zVersion,
+});
+
+/**
+ * SwapIn
+ *
+ * The airing to exchange places with.
+ */
+export const zSwapIn = z.object({
+  version: zVersion,
+  with_airing_id: z.uuid(),
 });
 
 /**
@@ -678,6 +967,25 @@ export const zChannelRulesOut = z.object({
 });
 
 export const zYear = z.int().gte(0).lte(9999);
+
+export const zAiredListQuery = z.object({
+  cursor: z.string().max(2000).nullish(),
+  limit: z.int().gte(1).lte(100).optional().default(50),
+  channel_id: z.int().gte(1).lte(2147483647).nullish(),
+  date: z.iso.date().nullish(),
+  since: z.iso.date().nullish(),
+  until: z.iso.date().nullish(),
+  track_key: z
+    .string()
+    .max(255)
+    .regex(/^[^\x00]*$/)
+    .nullish(),
+});
+
+/**
+ * Successful Response
+ */
+export const zAiredListResponse = zAiredPage;
 
 export const zAudioTrackPath = z.object({
   key: z.string().max(300),
@@ -830,6 +1138,141 @@ export const zChannelsReplaceDatePath = z.object({
  */
 export const zChannelsReplaceDateResponse = zDayRulesOut;
 
+export const zDaysGetPath = z.object({
+  channel_id: z.int().gte(1).lte(2147483647),
+  on: z.iso.date(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDaysGetResponse = zDayOut;
+
+export const zDaysBuildPath = z.object({
+  channel_id: z.int().gte(1).lte(2147483647),
+  on: z.iso.date(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDaysBuildResponse = zDayOut;
+
+export const zDaysInsertAiringBody = zAiringIn;
+
+export const zDaysInsertAiringPath = z.object({
+  channel_id: z.int().gte(1).lte(2147483647),
+  on: z.iso.date(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDaysInsertAiringResponse = zDayOut;
+
+export const zDaysDeleteAiringPath = z.object({
+  airing_id: z.uuid(),
+  channel_id: z.int().gte(1).lte(2147483647),
+  on: z.iso.date(),
+});
+
+export const zDaysDeleteAiringQuery = z.object({
+  version: zVersion,
+});
+
+/**
+ * Successful Response
+ */
+export const zDaysDeleteAiringResponse = zDayOut;
+
+export const zDaysGetAiringPath = z.object({
+  airing_id: z.uuid(),
+  channel_id: z.int().gte(1).lte(2147483647),
+  on: z.iso.date(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDaysGetAiringResponse = zAiringDetailOut;
+
+export const zDaysChangeSlotBody = zSlotIn;
+
+export const zDaysChangeSlotPath = z.object({
+  airing_id: z.uuid(),
+  channel_id: z.int().gte(1).lte(2147483647),
+  on: z.iso.date(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDaysChangeSlotResponse = zDayOut;
+
+export const zDaysReplaceEpisodeBody = zAiringEpisodeIn;
+
+export const zDaysReplaceEpisodePath = z.object({
+  airing_id: z.uuid(),
+  channel_id: z.int().gte(1).lte(2147483647),
+  on: z.iso.date(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDaysReplaceEpisodeResponse = zDayOut;
+
+export const zDaysRefreshAiringBody = zDayVersionIn;
+
+export const zDaysRefreshAiringPath = z.object({
+  airing_id: z.uuid(),
+  channel_id: z.int().gte(1).lte(2147483647),
+  on: z.iso.date(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDaysRefreshAiringResponse = zDayOut;
+
+export const zDaysSwapAiringsBody = zSwapIn;
+
+export const zDaysSwapAiringsPath = z.object({
+  airing_id: z.uuid(),
+  channel_id: z.int().gte(1).lte(2147483647),
+  on: z.iso.date(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDaysSwapAiringsResponse = zDayOut;
+
+export const zDaysReplaceTracksBody = zTracklistIn;
+
+export const zDaysReplaceTracksPath = z.object({
+  airing_id: z.uuid(),
+  channel_id: z.int().gte(1).lte(2147483647),
+  on: z.iso.date(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDaysReplaceTracksResponse = zDayOut;
+
+export const zDaysRebuildBody = zRebuildIn;
+
+export const zDaysRebuildPath = z.object({
+  channel_id: z.int().gte(1).lte(2147483647),
+  on: z.iso.date(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDaysRebuildResponse = zDayOut;
+
 export const zChannelsRulesPath = z.object({
   channel_id: z.int().gte(1).lte(2147483647),
 });
@@ -898,6 +1341,30 @@ export const zCoversThumbnailHeaders = z.object({
 export const zCoversThumbnailPath = z.object({
   cover_id: z.uuid(),
 });
+
+export const zDaysCalendarQuery = z.object({
+  since: z.iso.date(),
+  until: z.iso.date(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDaysCalendarResponse = zCalendarOut;
+
+/**
+ * Successful Response
+ */
+export const zDaysSendResponse = zSentOut;
+
+export const zDaysGetDatePath = z.object({
+  on: z.iso.date(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDaysGetDateResponse = zDateOut;
 
 export const zEpisodesListQuery = z.object({
   cursor: z.string().max(2000).nullish(),

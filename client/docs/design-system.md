@@ -63,7 +63,11 @@ All from `@/shared/ui`.
 | `Badge`                                             | A lamp and a word: `neutral`, `ok`, `warning`, `danger`, `info`, `live`                    |
 | `DataTable`                                         | Rows of 36px; numbers at the end; the link or keys are in cells                            |
 | `DurationMeter`                                     | Tracks against the slot: short, filled up with noise, full, over                           |
-| `Page`                                              | Title bar and content; `flush` for a view with its own header                              |
+| `Page`                                              | Title bar and content; `flush` for a view with its own header, `oneLine` for a fixed bar   |
+| `CoverImage`                                        | Square picture of a fixed size with an empty fallback                                      |
+| `Notice`, `ConflictNotice`                          | A message that stays until its cause is gone; a newer server version during an edit        |
+| `SaveActions`, `LeaveGuard`                         | Save and Discard with the state in words; the question before leaving unsaved edits        |
+| `LoadMore`                                          | End of a paged list                                                                        |
 | `CenteredScreen`                                    | A window without the frame                                                                 |
 | `EmptyState`, `ErrorState`, `Skeleton`, `Spinner`   | Nothing here and how to start; failure with a retry; loading                               |
 | `VisuallyHidden`, `UiProvider`                      | Text for screen readers; toasts, tooltip delay, and the CSP, mounted once                  |

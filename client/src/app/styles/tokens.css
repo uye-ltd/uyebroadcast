@@ -62,6 +62,9 @@
   --size-row: 2.25rem;
   --size-bar: 3.5rem;
 
+  /* Height the player takes under a page while something is loaded in it. */
+  --size-player-room: 0rem;
+
   --radius-sm: 2px;
   --radius-full: 999px;
 

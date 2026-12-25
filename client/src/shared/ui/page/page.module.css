@@ -1,6 +1,7 @@
 .page {
   display: grid;
   grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100%;
 }
 
@@ -43,6 +44,25 @@
 
 .body[data-flush] {
   padding-top: 0;
+}
+
+@media (width >= 48rem) {
+  .bar[data-one-line] {
+    flex-wrap: nowrap;
+    height: var(--size-bar);
+  }
+
+  .bar[data-one-line] .title {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bar[data-one-line] .actions {
+    flex: none;
+    flex-wrap: nowrap;
+  }
 }
 
 @media (width < 48rem) {

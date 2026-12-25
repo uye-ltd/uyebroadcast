@@ -1,8 +1,18 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
-import { createHttpSessionRepository } from '@/entities/session';
+import { createHttpCatalogueRepository } from '@/entities/catalogue';
+import type { CatalogueRepository } from '@/entities/catalogue';
+import { createHttpCoverRepository } from '@/entities/cover';
+import type { CoverRepository } from '@/entities/cover';
+import { createHttpEpisodeRepository } from '@/entities/episode';
+import type { EpisodeRepository } from '@/entities/episode';
+import { createHttpAudioSource } from '@/entities/playback';
+import type { AudioSource } from '@/entities/playback';
+import { createHttpProgrammeRepository } from '@/entities/programme';
+import type { ProgrammeRepository } from '@/entities/programme';
+import { createHttpSessionRepository, sessionQueries } from '@/entities/session';
 import type { SessionRepository } from '@/entities/session';
-import { createApiClient, isTransientError } from '@/shared/api';
+import { createApiClient, isApiError, isTransientError } from '@/shared/api';
 import type { AppConfig } from '@/shared/config';
 import type { Logger } from '@/shared/lib/logger';
 
@@ -11,19 +21,34 @@ export interface AppDependencies {
   readonly logger: Logger;
   readonly queryClient: QueryClient;
   readonly sessionRepository: SessionRepository;
+  readonly programmeRepository: ProgrammeRepository;
+  readonly episodeRepository: EpisodeRepository;
+  readonly catalogueRepository: CatalogueRepository;
+  readonly coverRepository: CoverRepository;
+  readonly audioSource: AudioSource;
 }
 
 /** Creates a query client that logs failed queries and mutations. */
-export function createQueryClient(logger: Logger): QueryClient {
-  return new QueryClient({
+export function createQueryClient(
+  logger: Logger,
+  onUnauthorized: (client: QueryClient) => void = () => undefined,
+): QueryClient {
+  const check = (error: unknown): void => {
+    if (isApiError(error, 401)) {
+      onUnauthorized(client);
+    }
+  };
+  const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
         logger.error('Query failed', { error, queryKey: query.queryKey });
+        check(error);
       },
     }),
     mutationCache: new MutationCache({
       onError: (error, _variables, _context, mutation) => {
         logger.error('Mutation failed', { error, mutationKey: mutation.options.mutationKey });
+        check(error);
       },
     }),
     defaultOptions: {
@@ -34,14 +59,24 @@ export function createQueryClient(logger: Logger): QueryClient {
       },
     },
   });
+  return client;
 }
 
 /** Composition root: binds ports to adapters for the running application. */
 export function createDependencies(config: AppConfig, logger: Logger): AppDependencies {
   const apiClient = createApiClient({ baseUrl: config.apiBaseUrl });
+  const sessionRepository = createHttpSessionRepository(apiClient);
   return {
     logger,
-    queryClient: createQueryClient(logger),
-    sessionRepository: createHttpSessionRepository(apiClient),
+    // A 401 from any request means the session is over: read it again, so the gate asks to sign in.
+    queryClient: createQueryClient(logger, (client) => {
+      void client.invalidateQueries(sessionQueries.me(sessionRepository));
+    }),
+    sessionRepository,
+    programmeRepository: createHttpProgrammeRepository(apiClient),
+    episodeRepository: createHttpEpisodeRepository(apiClient),
+    catalogueRepository: createHttpCatalogueRepository(apiClient),
+    coverRepository: createHttpCoverRepository(apiClient, config.apiBaseUrl),
+    audioSource: createHttpAudioSource(config.apiBaseUrl),
   };
 }

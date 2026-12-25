@@ -1,0 +1,117 @@
+.programme {
+  overflow: hidden;
+  max-width: 10rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Under 1280px the two halves take turns; the keys choose which one is shown. */
+.switch {
+  display: flex;
+  padding: var(--space-3) 0;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.catalogue {
+  min-width: 0;
+}
+
+.tracklist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-content: start;
+  min-width: 0;
+}
+
+@media (width < 80rem) {
+  .split[data-pane='tracklist'] .catalogue,
+  .split[data-pane='catalogue'] .tracklist {
+    display: none;
+  }
+}
+
+@media (width >= 80rem) {
+  .switch {
+    display: none;
+  }
+
+  .programme {
+    max-width: 16rem;
+  }
+
+  .split {
+    grid-template-columns: minmax(22rem, 2fr) minmax(0, 3fr);
+    gap: var(--space-6);
+  }
+
+  /* The catalogue stays beside a long tracklist and scrolls on its own. */
+  .catalogue {
+    position: sticky;
+    top: var(--size-bar);
+    align-self: start;
+    overflow-y: auto;
+    max-height: calc(100dvh - var(--size-bar) - var(--size-player-room));
+    padding: var(--space-4) var(--space-3) var(--space-4) var(--space-0);
+  }
+
+  .tracklist {
+    padding-top: var(--space-4);
+  }
+}
+
+.meter {
+  padding: var(--space-2) 0;
+  background-color: var(--color-bg);
+}
+
+@media (width >= 48rem) {
+  .meter {
+    position: sticky;
+    z-index: var(--z-sticky-side);
+    top: var(--size-bar);
+  }
+}
+
+.ready {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.reason {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.summary {
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.summary:hover {
+  color: var(--color-hover);
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+}
+
+.column {
+  display: grid;
+  flex: 1;
+  gap: var(--space-3);
+  min-width: min(16rem, 100%);
+}
+
+.number {
+  max-width: 8rem;
+}

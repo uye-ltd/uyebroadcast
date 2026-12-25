@@ -5,6 +5,314 @@ export type ClientOptions = {
 };
 
 /**
+ * AiredEpisodeOut
+ *
+ * The episode of an airing.
+ */
+export type AiredEpisodeOut = {
+  /**
+   * Number
+   */
+  number: number;
+  /**
+   * Title
+   */
+  title: string | null;
+};
+
+/**
+ * AiredOut
+ *
+ * A track that went on air; programme and episode are null when the airing is unknown.
+ */
+export type AiredOut = {
+  /**
+   * Airing Id
+   */
+  airing_id: string | null;
+  /**
+   * Artist
+   */
+  artist: string;
+  /**
+   * Channel Id
+   */
+  channel_id: number;
+  episode: AiredEpisodeOut | null;
+  /**
+   * Id
+   */
+  id: string;
+  programme: AiredProgrammeOut | null;
+  /**
+   * Received At
+   */
+  received_at: string;
+  /**
+   * Started At
+   */
+  started_at: string;
+  /**
+   * Title
+   */
+  title: string;
+  /**
+   * Track Key
+   */
+  track_key: string | null;
+};
+
+/**
+ * AiredPage
+ *
+ * One page of plays.
+ */
+export type AiredPage = {
+  /**
+   * Items
+   */
+  items: Array<AiredOut>;
+  /**
+   * Next Cursor
+   */
+  next_cursor: string | null;
+};
+
+/**
+ * AiredProgrammeOut
+ *
+ * The programme of an airing.
+ */
+export type AiredProgrammeOut = {
+  /**
+   * Slug
+   */
+  slug: string;
+  /**
+   * Title
+   */
+  title: string;
+};
+
+/**
+ * AiringDetailOut
+ *
+ * An airing with its tracks and the version of its day.
+ */
+export type AiringDetailOut = {
+  /**
+   * Color
+   */
+  color: string;
+  /**
+   * Cover Id
+   */
+  cover_id: string | null;
+  /**
+   * Day Version
+   */
+  day_version: number;
+  /**
+   * Effective Ms
+   */
+  effective_ms: number;
+  /**
+   * End Minute
+   */
+  end_minute: number;
+  /**
+   * Episode Id
+   */
+  episode_id: string | null;
+  /**
+   * Episode Number
+   */
+  episode_number: number;
+  /**
+   * Episode Title
+   */
+  episode_title: string | null;
+  fit: Fit;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Locked
+   */
+  locked: boolean;
+  /**
+   * Manual
+   */
+  manual: boolean;
+  /**
+   * Outdated
+   */
+  outdated: boolean;
+  /**
+   * Programme Id
+   */
+  programme_id: string | null;
+  /**
+   * Programme Slug
+   */
+  programme_slug: string;
+  /**
+   * Programme Title
+   */
+  programme_title: string;
+  /**
+   * Repeats
+   */
+  repeats: Array<RepeatOut>;
+  /**
+   * Slot Ms
+   */
+  slot_ms: number;
+  /**
+   * Start Minute
+   */
+  start_minute: number;
+  start_mode: StartMode;
+  /**
+   * Total Ms
+   */
+  total_ms: number;
+  /**
+   * Track Count
+   */
+  track_count: number;
+  /**
+   * Tracks
+   */
+  tracks: Array<EpisodeTrackOut>;
+  /**
+   * Without Duration Positions
+   */
+  without_duration_positions: Array<number>;
+};
+
+/**
+ * AiringEpisodeIn
+ *
+ * The episode to air instead.
+ */
+export type AiringEpisodeIn = {
+  /**
+   * Episode Id
+   */
+  episode_id: string;
+  version: Version;
+};
+
+/**
+ * AiringIn
+ *
+ * An episode to put into a day; without an end it lasts as long as its programme.
+ *
+ * `replaces` lists the airings that may be removed to make room.
+ */
+export type AiringIn = {
+  end_minute?: Minute | null;
+  /**
+   * Episode Id
+   */
+  episode_id: string;
+  /**
+   * Replaces
+   */
+  replaces?: Array<string>;
+  start_minute: Minute;
+  version: Version;
+};
+
+/**
+ * AiringOut
+ *
+ * An airing; the titles, the colour and the cover are copies made when it was scheduled.
+ *
+ * `programme_id` and `episode_id` are null once the original is deleted. `outdated` tells that
+ * the episode changed after it was copied. `effective_ms` is `total_ms` less the crossfades
+ * of the channel between the tracks; `fit` compares it with the slot.
+ */
+export type AiringOut = {
+  /**
+   * Color
+   */
+  color: string;
+  /**
+   * Cover Id
+   */
+  cover_id: string | null;
+  /**
+   * Effective Ms
+   */
+  effective_ms: number;
+  /**
+   * End Minute
+   */
+  end_minute: number;
+  /**
+   * Episode Id
+   */
+  episode_id: string | null;
+  /**
+   * Episode Number
+   */
+  episode_number: number;
+  /**
+   * Episode Title
+   */
+  episode_title: string | null;
+  fit: Fit;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Locked
+   */
+  locked: boolean;
+  /**
+   * Manual
+   */
+  manual: boolean;
+  /**
+   * Outdated
+   */
+  outdated: boolean;
+  /**
+   * Programme Id
+   */
+  programme_id: string | null;
+  /**
+   * Programme Slug
+   */
+  programme_slug: string;
+  /**
+   * Programme Title
+   */
+  programme_title: string;
+  /**
+   * Slot Ms
+   */
+  slot_ms: number;
+  /**
+   * Start Minute
+   */
+  start_minute: number;
+  start_mode: StartMode;
+  /**
+   * Total Ms
+   */
+  total_ms: number;
+  /**
+   * Track Count
+   */
+  track_count: number;
+};
+
+/**
  * Body_covers-upload
  */
 export type BodyCoversUpload = {
@@ -14,7 +322,29 @@ export type BodyCoversUpload = {
   file: Blob | File;
 };
 
+/**
+ * CalendarOut
+ *
+ * The days that exist, by date and channel.
+ */
+export type CalendarOut = {
+  /**
+   * Items
+   */
+  items: Array<DaySummaryOut>;
+};
+
 export type ChannelColor = 'blue' | 'red';
+
+/**
+ * ChannelDayOut
+ *
+ * A channel and its day; null when the day was never built.
+ */
+export type ChannelDayOut = {
+  channel: ChannelOut;
+  day: DayOut | null;
+};
 
 /**
  * ChannelIn
@@ -191,6 +521,26 @@ export type CoverOut = {
 };
 
 /**
+ * DateOut
+ *
+ * The days of all channels for one date; `now` is the time of the server.
+ */
+export type DateOut = {
+  /**
+   * Channels
+   */
+  channels: Array<ChannelDayOut>;
+  /**
+   * Date
+   */
+  date: string;
+  /**
+   * Now
+   */
+  now: string;
+};
+
+/**
  * DayIn
  *
  * All windows of a day at the version it was read (0 for a weekday never saved).
@@ -204,6 +554,66 @@ export type DayIn = {
    * Windows
    */
   windows: Array<WindowIo>;
+};
+
+/**
+ * DayOut
+ *
+ * A day of a channel, in minutes from midnight UTC.
+ *
+ * Only a `ready` day is sent; while `sent_version` is lower than `version`, the radio keeps
+ * playing the sent one, or its rotation without any. Airings before `editable_from` are locked.
+ */
+export type DayOut = {
+  /**
+   * Airings
+   */
+  airings: Array<AiringOut>;
+  /**
+   * Built At
+   */
+  built_at: string;
+  /**
+   * Channel Id
+   */
+  channel_id: number;
+  /**
+   * Date
+   */
+  date: string;
+  /**
+   * Editable From
+   */
+  editable_from: number;
+  /**
+   * Holes
+   */
+  holes: Array<HoleOut>;
+  /**
+   * Seed
+   */
+  seed: number;
+  /**
+   * Sent Version
+   */
+  sent_version: number | null;
+  status: DayStatus;
+  /**
+   * Updated At
+   */
+  updated_at: string;
+  /**
+   * Updated By
+   */
+  updated_by: string;
+  /**
+   * Version
+   */
+  version: number;
+  /**
+   * Warnings
+   */
+  warnings: Array<DayWarningOut>;
 };
 
 /**
@@ -236,6 +646,66 @@ export type DayRulesOut = {
    * Windows
    */
   windows: Array<WindowIo>;
+};
+
+export type DayStatus = 'incomplete' | 'ready';
+
+/**
+ * DaySummaryOut
+ *
+ * The state of a day of a channel.
+ */
+export type DaySummaryOut = {
+  /**
+   * Channel Id
+   */
+  channel_id: number;
+  /**
+   * Date
+   */
+  date: string;
+  /**
+   * Sent Version
+   */
+  sent_version: number | null;
+  status: DayStatus;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * DayVersionIn
+ *
+ * The version of the day that was read.
+ */
+export type DayVersionIn = {
+  version: Version;
+};
+
+export type DayWarningCode =
+  'no_tracks' | 'unknown_durations' | 'too_short' | 'short_with_crossfade';
+
+/**
+ * DayWarningOut
+ *
+ * What is wrong with the tracks of an airing; a blocking warning keeps the day off the air.
+ */
+export type DayWarningOut = {
+  /**
+   * Airing Id
+   */
+  airing_id: string;
+  /**
+   * Blocking
+   */
+  blocking: boolean;
+  code: DayWarningCode;
+  /**
+   * Start Minute
+   */
+  start_minute: number;
 };
 
 export type Description = string;
@@ -663,6 +1133,29 @@ export type GapOut = {
 };
 
 /**
+ * HoleOut
+ *
+ * Minutes without an airing; a blocking hole keeps the day off the air.
+ */
+export type HoleOut = {
+  /**
+   * Blocking
+   */
+  blocking: boolean;
+  /**
+   * End Minute
+   */
+  end_minute: number;
+  reason: HoleReason;
+  /**
+   * Start Minute
+   */
+  start_minute: number;
+};
+
+export type HoleReason = 'uncovered' | 'no_episode' | 'missed' | 'removed';
+
+/**
  * Me
  *
  * The signed-in editor.
@@ -911,6 +1404,19 @@ export type ProgrammeUpdate = {
 };
 
 /**
+ * RebuildIn
+ *
+ * How to draw a day again.
+ */
+export type RebuildIn = {
+  /**
+   * Keep Manual
+   */
+  keep_manual?: boolean;
+  version: Version;
+};
+
+/**
  * ReleaseDetailOut
  *
  * A release with its tracks.
@@ -1136,6 +1642,30 @@ export type RuleWarningOut = {
   start_minute: number;
 };
 
+/**
+ * SentOut
+ *
+ * How many messages were queued for the radio.
+ */
+export type SentOut = {
+  /**
+   * Messages
+   */
+  messages: number;
+};
+
+/**
+ * SlotIn
+ *
+ * The time and the start mode of an airing.
+ */
+export type SlotIn = {
+  end_minute: Minute;
+  start_minute: Minute;
+  start_mode: StartMode;
+  version: Version;
+};
+
 export type Slug = string;
 
 export type Source = 'spotify' | 'bandcamp';
@@ -1155,6 +1685,19 @@ export type SpecialDateIn = {
 export type StartMode = 'soft' | 'hard';
 
 export type Status = 'draft' | 'ready';
+
+/**
+ * SwapIn
+ *
+ * The airing to exchange places with.
+ */
+export type SwapIn = {
+  version: Version;
+  /**
+   * With Airing Id
+   */
+  with_airing_id: string;
+};
 
 export type Tag = string;
 
@@ -1292,6 +1835,76 @@ export type WindowIo = {
 };
 
 export type Year = number;
+
+export type AiredListData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * Cursor
+     */
+    cursor?: string | null;
+    /**
+     * Limit
+     */
+    limit?: number;
+    /**
+     * Channel Id
+     */
+    channel_id?: number | null;
+    /**
+     * Date
+     */
+    date?: string | null;
+    /**
+     * Since
+     */
+    since?: string | null;
+    /**
+     * Until
+     */
+    until?: string | null;
+    /**
+     * Track Key
+     */
+    track_key?: string | null;
+  };
+  url: '/api/v1/aired';
+};
+
+export type AiredListErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type AiredListError = AiredListErrors[keyof AiredListErrors];
+
+export type AiredListResponses = {
+  /**
+   * Successful Response
+   */
+  200: AiredPage;
+};
+
+export type AiredListResponse = AiredListResponses[keyof AiredListResponses];
 
 export type AudioTrackData = {
   body?: never;
@@ -2036,6 +2649,669 @@ export type ChannelsReplaceDateResponses = {
 export type ChannelsReplaceDateResponse =
   ChannelsReplaceDateResponses[keyof ChannelsReplaceDateResponses];
 
+export type DaysGetData = {
+  body?: never;
+  path: {
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * On
+     */
+    on: string;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/days/{on}';
+};
+
+export type DaysGetErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type DaysGetError = DaysGetErrors[keyof DaysGetErrors];
+
+export type DaysGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: DayOut;
+};
+
+export type DaysGetResponse = DaysGetResponses[keyof DaysGetResponses];
+
+export type DaysBuildData = {
+  body?: never;
+  path: {
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * On
+     */
+    on: string;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/days/{on}';
+};
+
+export type DaysBuildErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type DaysBuildError = DaysBuildErrors[keyof DaysBuildErrors];
+
+export type DaysBuildResponses = {
+  /**
+   * Successful Response
+   */
+  201: DayOut;
+};
+
+export type DaysBuildResponse = DaysBuildResponses[keyof DaysBuildResponses];
+
+export type DaysInsertAiringData = {
+  body: AiringIn;
+  path: {
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * On
+     */
+    on: string;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/days/{on}/airings';
+};
+
+export type DaysInsertAiringErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type DaysInsertAiringError = DaysInsertAiringErrors[keyof DaysInsertAiringErrors];
+
+export type DaysInsertAiringResponses = {
+  /**
+   * Successful Response
+   */
+  201: DayOut;
+};
+
+export type DaysInsertAiringResponse = DaysInsertAiringResponses[keyof DaysInsertAiringResponses];
+
+export type DaysDeleteAiringData = {
+  body?: never;
+  path: {
+    /**
+     * Airing Id
+     */
+    airing_id: string;
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * On
+     */
+    on: string;
+  };
+  query: {
+    version: Version;
+  };
+  url: '/api/v1/channels/{channel_id}/days/{on}/airings/{airing_id}';
+};
+
+export type DaysDeleteAiringErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type DaysDeleteAiringError = DaysDeleteAiringErrors[keyof DaysDeleteAiringErrors];
+
+export type DaysDeleteAiringResponses = {
+  /**
+   * Successful Response
+   */
+  200: DayOut;
+};
+
+export type DaysDeleteAiringResponse = DaysDeleteAiringResponses[keyof DaysDeleteAiringResponses];
+
+export type DaysGetAiringData = {
+  body?: never;
+  path: {
+    /**
+     * Airing Id
+     */
+    airing_id: string;
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * On
+     */
+    on: string;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/days/{on}/airings/{airing_id}';
+};
+
+export type DaysGetAiringErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type DaysGetAiringError = DaysGetAiringErrors[keyof DaysGetAiringErrors];
+
+export type DaysGetAiringResponses = {
+  /**
+   * Successful Response
+   */
+  200: AiringDetailOut;
+};
+
+export type DaysGetAiringResponse = DaysGetAiringResponses[keyof DaysGetAiringResponses];
+
+export type DaysChangeSlotData = {
+  body: SlotIn;
+  path: {
+    /**
+     * Airing Id
+     */
+    airing_id: string;
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * On
+     */
+    on: string;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/days/{on}/airings/{airing_id}';
+};
+
+export type DaysChangeSlotErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type DaysChangeSlotError = DaysChangeSlotErrors[keyof DaysChangeSlotErrors];
+
+export type DaysChangeSlotResponses = {
+  /**
+   * Successful Response
+   */
+  200: DayOut;
+};
+
+export type DaysChangeSlotResponse = DaysChangeSlotResponses[keyof DaysChangeSlotResponses];
+
+export type DaysReplaceEpisodeData = {
+  body: AiringEpisodeIn;
+  path: {
+    /**
+     * Airing Id
+     */
+    airing_id: string;
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * On
+     */
+    on: string;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/days/{on}/airings/{airing_id}/episode';
+};
+
+export type DaysReplaceEpisodeErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type DaysReplaceEpisodeError = DaysReplaceEpisodeErrors[keyof DaysReplaceEpisodeErrors];
+
+export type DaysReplaceEpisodeResponses = {
+  /**
+   * Successful Response
+   */
+  200: DayOut;
+};
+
+export type DaysReplaceEpisodeResponse =
+  DaysReplaceEpisodeResponses[keyof DaysReplaceEpisodeResponses];
+
+export type DaysRefreshAiringData = {
+  body: DayVersionIn;
+  path: {
+    /**
+     * Airing Id
+     */
+    airing_id: string;
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * On
+     */
+    on: string;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/days/{on}/airings/{airing_id}/refresh';
+};
+
+export type DaysRefreshAiringErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type DaysRefreshAiringError = DaysRefreshAiringErrors[keyof DaysRefreshAiringErrors];
+
+export type DaysRefreshAiringResponses = {
+  /**
+   * Successful Response
+   */
+  200: DayOut;
+};
+
+export type DaysRefreshAiringResponse =
+  DaysRefreshAiringResponses[keyof DaysRefreshAiringResponses];
+
+export type DaysSwapAiringsData = {
+  body: SwapIn;
+  path: {
+    /**
+     * Airing Id
+     */
+    airing_id: string;
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * On
+     */
+    on: string;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/days/{on}/airings/{airing_id}/swap';
+};
+
+export type DaysSwapAiringsErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type DaysSwapAiringsError = DaysSwapAiringsErrors[keyof DaysSwapAiringsErrors];
+
+export type DaysSwapAiringsResponses = {
+  /**
+   * Successful Response
+   */
+  200: DayOut;
+};
+
+export type DaysSwapAiringsResponse = DaysSwapAiringsResponses[keyof DaysSwapAiringsResponses];
+
+export type DaysReplaceTracksData = {
+  body: TracklistIn;
+  path: {
+    /**
+     * Airing Id
+     */
+    airing_id: string;
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * On
+     */
+    on: string;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/days/{on}/airings/{airing_id}/tracks';
+};
+
+export type DaysReplaceTracksErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type DaysReplaceTracksError = DaysReplaceTracksErrors[keyof DaysReplaceTracksErrors];
+
+export type DaysReplaceTracksResponses = {
+  /**
+   * Successful Response
+   */
+  200: DayOut;
+};
+
+export type DaysReplaceTracksResponse =
+  DaysReplaceTracksResponses[keyof DaysReplaceTracksResponses];
+
+export type DaysRebuildData = {
+  body: RebuildIn;
+  path: {
+    /**
+     * Channel Id
+     */
+    channel_id: number;
+    /**
+     * On
+     */
+    on: string;
+  };
+  query?: never;
+  url: '/api/v1/channels/{channel_id}/days/{on}/rebuild';
+};
+
+export type DaysRebuildErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Not Found
+   */
+  404: Problem;
+  /**
+   * Conflict
+   */
+  409: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type DaysRebuildError = DaysRebuildErrors[keyof DaysRebuildErrors];
+
+export type DaysRebuildResponses = {
+  /**
+   * Successful Response
+   */
+  200: DayOut;
+};
+
+export type DaysRebuildResponse = DaysRebuildResponses[keyof DaysRebuildResponses];
+
 export type ChannelsRulesData = {
   body?: never;
   path: {
@@ -2413,6 +3689,143 @@ export type CoversThumbnailResponses = {
    */
   200: unknown;
 };
+
+export type DaysCalendarData = {
+  body?: never;
+  path?: never;
+  query: {
+    /**
+     * Since
+     */
+    since: string;
+    /**
+     * Until
+     */
+    until: string;
+  };
+  url: '/api/v1/days';
+};
+
+export type DaysCalendarErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type DaysCalendarError = DaysCalendarErrors[keyof DaysCalendarErrors];
+
+export type DaysCalendarResponses = {
+  /**
+   * Successful Response
+   */
+  200: CalendarOut;
+};
+
+export type DaysCalendarResponse = DaysCalendarResponses[keyof DaysCalendarResponses];
+
+export type DaysSendData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/v1/days/send';
+};
+
+export type DaysSendErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type DaysSendError = DaysSendErrors[keyof DaysSendErrors];
+
+export type DaysSendResponses = {
+  /**
+   * Successful Response
+   */
+  200: SentOut;
+};
+
+export type DaysSendResponse = DaysSendResponses[keyof DaysSendResponses];
+
+export type DaysGetDateData = {
+  body?: never;
+  path: {
+    /**
+     * On
+     */
+    on: string;
+  };
+  query?: never;
+  url: '/api/v1/days/{on}';
+};
+
+export type DaysGetDateErrors = {
+  /**
+   * Unauthorized
+   */
+  401: Problem;
+  /**
+   * Forbidden
+   */
+  403: Problem;
+  /**
+   * Unprocessable Content
+   */
+  422: Problem;
+  /**
+   * Internal Server Error
+   */
+  500: Problem;
+  /**
+   * Service Unavailable
+   */
+  503: Problem;
+};
+
+export type DaysGetDateError = DaysGetDateErrors[keyof DaysGetDateErrors];
+
+export type DaysGetDateResponses = {
+  /**
+   * Successful Response
+   */
+  200: DateOut;
+};
+
+export type DaysGetDateResponse = DaysGetDateResponses[keyof DaysGetDateResponses];
 
 export type EpisodesListData = {
   body?: never;

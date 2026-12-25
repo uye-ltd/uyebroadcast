@@ -39,6 +39,11 @@ export function isTransientError(error: unknown): boolean {
   return error instanceof ApiError && (error.status >= 500 || TRANSIENT_STATUSES.has(error.status));
 }
 
+/** Machine-readable code of an API problem, such as `stale_version`. */
+export function getProblemCode(error: unknown): string | undefined {
+  return error instanceof ApiError ? (error.problem?.code ?? undefined) : undefined;
+}
+
 /** Describes a failure in words that can be shown to the user. */
 export function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
