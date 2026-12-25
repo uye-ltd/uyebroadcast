@@ -24,6 +24,10 @@ RUN pnpm exec vite build && find dist -name '*.map' -delete
 FROM ${NGINX_IMAGE} AS production
 LABEL org.opencontainers.image.description="uyecast web interface" \
       org.opencontainers.image.licenses="MIT"
+# Apply Alpine security fixes that the pinned base image does not include yet.
+USER root
+RUN apk upgrade --no-cache
+USER 101
 # NGINX_RESOLVER is Docker's embedded DNS; override it outside Docker.
 ENV NGINX_ENVSUBST_OUTPUT_DIR=/tmp/nginx \
     API_UPSTREAM=http://server:8030 \
