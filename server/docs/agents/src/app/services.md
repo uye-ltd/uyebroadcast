@@ -5,3 +5,4 @@
 - Expected failures raise a `ServiceError` subclass (`NotFoundError`, `ConflictError` in `services/errors.py`); define feature-specific subclasses next to the feature. Add a new error kind to the [error handlers](api.md) and to the architecture docs.
 - A use case decides which operations form one transaction: it enters the `UnitOfWork` port (`services/unit_of_work.py`) and calls `commit()`; leaving without a commit discards the work. Do not commit inside individual repository methods.
 - Test use cases with in-memory fakes, without FastAPI or a database.
+- A use case that depends on the time takes a `Clock` (`services/timing.py`) and reads it after its locks.

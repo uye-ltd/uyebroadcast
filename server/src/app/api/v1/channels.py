@@ -1,8 +1,9 @@
-from datetime import UTC, date, datetime
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Path, Query
 
+from app.api.dependencies.clock import ClockDependency
 from app.api.dependencies.identity import Editor
 from app.api.dependencies.store import Store
 from app.api.errors import problem_responses
@@ -76,9 +77,14 @@ async def update(
 
 
 @router.post("/{channel_id}/archive", name="archive", responses=problem_responses(409))
-async def archive(channel_id: ChannelId, _: Editor, store: Store) -> ChannelOut:
+async def archive(
+    channel_id: ChannelId,
+    _: Editor,
+    store: Store,
+    clock: ClockDependency,
+) -> ChannelOut:
     """Archive a channel."""
-    return ChannelOut.of(await set_channel_archived(store, channel_id, datetime.now(UTC)))
+    return ChannelOut.of(await set_channel_archived(store, channel_id, clock()))
 
 
 @router.post("/{channel_id}/unarchive", name="unarchive")

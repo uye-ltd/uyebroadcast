@@ -46,3 +46,8 @@ async def get_editor(identity: Annotated[Identity, Depends(get_identity)]) -> Id
 
 
 Editor = Annotated[Identity, Depends(get_editor)]
+
+
+def author(editor: Identity) -> str:
+    """Return the name to record with a change."""
+    return editor.username or editor.subject

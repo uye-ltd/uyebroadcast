@@ -1,7 +1,7 @@
 # Architecture and layer boundaries
 
 The service exposes `/live`, `/ready`, `/metrics`, the private `/api/v1` routes, and, only with a demo user, `/auth/`; it does not serve the client. Persistence is Postgres (`app/infra/db.py`, models in `app/infra/models.py`, Alembic revisions in `app/infra/migrations/`). The track catalogue of uyecat is read through a second, optional connection (`app/infra/catalogue.py`, [catalogue](catalogue.md)). Programmes, episodes, channels and rules are described in
-[schedule](schedule.md).
+[schedule](schedule.md), the days built from them in [days](days.md).
 
 ## Layers
 
@@ -71,7 +71,7 @@ task = asyncio.create_task(worker(), context=contextvars.Context())
 
 ## Background work
 
-`open_container()` starts the daily scheduler (`app/infra/scheduler.py`). It runs the jobs at startup and then daily at `UYECAST_SCHEDULE__DAILY_AT` (UTC): `clean_covers` deletes unused covers.
+`open_container()` starts the daily scheduler (`app/infra/scheduler.py`). It runs the jobs at startup and then daily at `UYECAST_SCHEDULE__DAILY_AT` (UTC): `build_days` builds the [days](days.md) that are missing, and `clean_covers` deletes unused covers.
 
 ## Login
 
@@ -80,3 +80,5 @@ Keycloak access tokens are verified in `app/infra/keycloak.py`. The private API 
 ## Resource and transaction ownership
 
 `app/container.py` creates the clients and closes them in reverse order. A use case decides which operations form one transaction through the `UnitOfWork` port; leaving it without a commit discards the work.
+
+Building or editing a day locks the row of its channel, so only one unit changes the days of a channel. Changes to channels lock the table `channels`, so each channel list includes the one before it. Messages are written to the table `outbox` in the transaction of the change they report.

@@ -21,3 +21,8 @@ STORAGE_AVAILABLE: Final[Gauge] = Gauge(
     "Whether a configured storage backend passed its latest readiness probe",
     ["backend"],
 )
+TOMORROW_READY: Final[Gauge] = Gauge(
+    "uyecast_tomorrow_ready",
+    "Whether the channel's day for tomorrow (UTC) is built, complete and sent",
+    ["channel"],
+)

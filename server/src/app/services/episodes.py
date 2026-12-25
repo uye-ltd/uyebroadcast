@@ -158,24 +158,22 @@ class Repeat:
     positions: tuple[int, ...]
 
 
-@final
-@dataclass(frozen=True, slots=True)
-class EpisodeDetail:
-    """An episode with its programme and tracks."""
+class Tracklist:
+    """Ordered tracks that fill a slot."""
 
-    episode: Episode
-    programme: Programme
+    __slots__ = ()
+
     tracks: tuple[EpisodeTrack, ...]
+
+    @property
+    def slot_ms(self) -> int:
+        """Return the length of the slot."""
+        raise NotImplementedError
 
     @property
     def total_ms(self) -> int:
         """Return the length of the tracks whose duration is known."""
         return sum(track.duration_ms or 0 for track in self.tracks)
-
-    @property
-    def slot_ms(self) -> int:
-        """Return the length of the programme's slot."""
-        return slot_ms(self.programme.duration_minutes)
 
     @property
     def fit(self) -> Fit:
@@ -197,13 +195,29 @@ class EpisodeDetail:
 
     @property
     def can_be_ready(self) -> bool:
-        """Report whether the episode may go on air."""
+        """Report whether the tracks may go on air."""
         return can_be_ready(
             len(self.tracks),
             len(self.without_duration),
             self.total_ms,
             self.slot_ms,
         )
+
+
+@final
+@dataclass(frozen=True, slots=True)
+class EpisodeDetail(Tracklist):
+    """An episode with its programme and tracks."""
+
+    episode: Episode
+    programme: Programme
+    tracks: tuple[EpisodeTrack, ...]
+
+    @property
+    @override
+    def slot_ms(self) -> int:
+        """Return the length of the programme's slot."""
+        return slot_ms(self.programme.duration_minutes)
 
 
 @final
@@ -342,7 +356,11 @@ class EpisodeRepository(ProgrammeEpisodes, Protocol):
         ...
 
     async def ready(self, programme_ids: Collection[UUID]) -> Mapping[UUID, Sequence[ReadyEpisode]]:
-        """Return the ready episodes of each programme by number."""
+        """Return the ready episodes of each programme by number, kept until the unit ends."""
+        ...
+
+    async def versions(self, episode_ids: Collection[UUID]) -> Mapping[UUID, int]:
+        """Return the current version of every episode that exists among the IDs."""
         ...
 
 
@@ -517,25 +535,34 @@ async def _stored(unit: EpisodeUnit, edit: Edit) -> EpisodeDetail:
     return detail
 
 
+async def resolve_tracks(
+    catalogue: Catalogue,
+    stored: Sequence[EpisodeTrack],
+    keys: Sequence[str],
+) -> tuple[EpisodeTrack, ...]:
+    """Return the tracks of the keys; only keys that are not stored are read from the catalogue."""
+    if len(keys) > MAX_TRACKS:
+        raise TracklistTooLongError
+    known = {track.key: track for track in stored}
+    new = [key for key in keys if key not in known]
+    if new:
+        # Call it outside a transaction: the catalogue is another server.
+        resolution = await resolve(catalogue, new)
+        if resolution.missing:
+            raise UnknownTracksError(resolution.missing)
+        known |= {track.key: _copy(track) for track in resolution.tracks}
+    return tuple(known[key] for key in keys)
+
+
 async def replace_tracks(
     unit: EpisodeUnit,
     catalogue: Catalogue,
     edit: Edit,
     keys: Sequence[str],
 ) -> EpisodeChange:
-    """Set the ordered tracklist; only keys new to the episode are read from the catalogue."""
-    if len(keys) > MAX_TRACKS:
-        raise TracklistTooLongError
+    """Set the ordered tracklist."""
     current = await _stored(unit, edit)
-    known = {track.key: track for track in current.tracks}
-    new = [key for key in keys if key not in known]
-    if new:
-        # Outside the transaction: the catalogue is another server.
-        resolution = await resolve(catalogue, new)
-        if resolution.missing:
-            raise UnknownTracksError(resolution.missing)
-        known |= {track.key: _copy(track) for track in resolution.tracks}
-    return await _store_tracks(unit, edit, [known[key] for key in keys])
+    return await _store_tracks(unit, edit, await resolve_tracks(catalogue, current.tracks, keys))
 
 
 async def add_release(

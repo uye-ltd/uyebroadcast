@@ -45,6 +45,7 @@ Repository = "https://github.com/uye-ltd/uyecast"
 dev = [
     "httpx2>=2.13.1",
     "import-linter>=2.15",
+    "jsonschema>=4.26.0",
     "mypy>=2.4.0",
     "poethepoet>=0.48.0",
     "pytest>=9.1.1",
@@ -56,6 +57,7 @@ dev = [
     "pytest-xdist>=3.8.0",
     "ruff>=0.16.10",
     "testcontainers[postgres]>=4.14",
+    "types-jsonschema>=4.26.0.20261224",
 ]
 # BUILD BACKEND ----------------------------------------------------------------
 [build-system]
@@ -274,10 +276,14 @@ name = "Service modules layers"
 type = "layers"
 containers = ["app.services"]
 layers = [
+    "day_edits",
+    "day_planning",
+    "day_builder | day_views",
+    "days",
     "episodes | rules",
     "programmes",
     "channels | covers",
-    "audio | catalogue | identity | slugs | timing | unit_of_work | windows",
+    "audio | catalogue | identity | outbox | slugs | timing | unit_of_work | windows",
     "errors",
 ]
 exhaustive = true
@@ -293,7 +299,7 @@ exhaustive = true
 name = "API dependency providers layers"
 type = "layers"
 containers = ["app.api.dependencies"]
-layers = ["catalogue | config | database | identity | store", "container"]
+layers = ["catalogue | clock | config | database | identity | store", "container"]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
@@ -319,7 +325,10 @@ exhaustive = true
 name = "API v1 modules layers"
 type = "layers"
 containers = ["app.api.v1"]
-layers = ["audio | catalogue | channels | covers | episodes | me | programmes", "schemas"]
+layers = [
+    "audio | catalogue | channels | covers | days | episodes | me | programmes",
+    "schemas",
+]
 exhaustive = true
 
 [[tool.importlinter.contracts]]
@@ -360,6 +369,7 @@ forbidden_modules = [
     "hyperframe",
     "idna",
     "iniconfig",
+    "jsonschema_specifications",
     "librt",
     "magic_filter",
     "mako",
@@ -376,8 +386,10 @@ forbidden_modules = [
     "psycopg_binary",
     "pydantic_core",
     "pygments",
+    "referencing",
     "requests",
     "rich",
+    "rpds",
     "truststore",
     "typing_extensions",
     "typing_inspection",

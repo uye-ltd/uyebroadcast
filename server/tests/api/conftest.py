@@ -1,4 +1,5 @@
 from collections.abc import Callable, Iterator
+from datetime import UTC, datetime
 from io import BytesIO
 from typing import Any, cast
 
@@ -16,15 +17,31 @@ type MakeEpisode = Callable[..., Json]
 API = "/api/v1"
 
 
+class FakeClock:
+    """A clock that a test sets."""
+
+    def __init__(self) -> None:
+        # A Monday, before the daily build.
+        self.now = datetime(2027, 1, 4, 8, tzinfo=UTC)
+
+    def __call__(self) -> datetime:
+        return self.now
+
+
+@pytest.fixture
+def clock() -> FakeClock:
+    return FakeClock()
+
+
 @pytest.fixture
 def editor_settings(settings: Settings, catalogue_settings: CatalogSettings) -> Settings:
     return settings.model_copy(update={"catalog": catalogue_settings, "dev_user": "demo"})
 
 
 @pytest.fixture
-def editor(editor_settings: Settings) -> Iterator[TestClient]:
+def editor(editor_settings: Settings, clock: FakeClock) -> Iterator[TestClient]:
     """A signed-in editor with the test catalogue."""
-    with TestClient(create_app(editor_settings), base_url="http://localhost") as client:
+    with TestClient(create_app(editor_settings, clock), base_url="http://localhost") as client:
         client.get("/auth/login", follow_redirects=False)
         yield client
 

@@ -91,7 +91,7 @@ class ScheduleSettings(BaseModel):
     enabled: bool = Field(default=True, description="Run the background jobs")
     daily_at: time = Field(
         default=time(9, 0),
-        description="UTC time of the daily run; the jobs also run at startup",
+        description="UTC time of the daily run that builds tomorrow; the jobs also run at startup",
     )
 
 

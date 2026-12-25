@@ -1,5 +1,5 @@
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import asdict
+from dataclasses import asdict, fields
 from datetime import date, datetime, timedelta
 from types import TracebackType
 from typing import Any, Self, cast, final
@@ -24,18 +24,31 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.infra.db import SqlUnitOfWork
 from app.infra.models import (
+    AiringRow,
+    AiringTrackRow,
     ChannelRow,
     CoverRow,
+    DayRow,
     EpisodeRow,
     EpisodeTrackRow,
+    OutboxRow,
     ProgrammeRow,
     RuleDayRow,
+    TrackCopy,
     WindowOptionRow,
     WindowRow,
 )
 from app.services.catalogue import Hit
 from app.services.channels import Channel, ChannelColor, ChannelData
 from app.services.covers import Cover, NormalizedImage
+from app.services.days import (
+    Airing,
+    Day,
+    DayStatus,
+    DaySummary,
+    Hole,
+    Scheduled,
+)
 from app.services.episodes import (
     Episode,
     EpisodeFilter,
@@ -46,6 +59,7 @@ from app.services.episodes import (
     Status,
 )
 from app.services.errors import ConcurrentChangeError
+from app.services.outbox import Message, PendingMessage
 from app.services.programmes import Lock, Programme, ReadyTotals, StartMode
 from app.services.rules import DayRef
 from app.services.windows import DayRules, Option, Pick, Window
@@ -88,7 +102,7 @@ def _episode_values(episode: Episode) -> dict[str, Any]:
     return values
 
 
-def _track(row: EpisodeTrackRow) -> EpisodeTrack:
+def _track(row: TrackCopy) -> EpisodeTrack:
     return EpisodeTrack(
         key=f"{row.source}:{row.source_key}",
         title=row.title,
@@ -100,6 +114,16 @@ def _track(row: EpisodeTrackRow) -> EpisodeTrack:
         label=row.label,
         cover_url=row.cover_url,
     )
+
+
+def _track_values(tracks: Sequence[EpisodeTrack]) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for position, track in enumerate(tracks, 1):
+        values = asdict(track)
+        source, _, source_key = values.pop("key").partition(":")
+        values |= {"artists": list(track.artists), "position": position}
+        rows.append(values | {"source": source, "source_key": source_key})
+    return rows
 
 
 def _with_totals() -> Select[UUID, int, int, int]:
@@ -149,6 +173,7 @@ class SqlCovers:
                 CoverRow.created_at < now - older_than,
                 ~exists().where(ProgrammeRow.cover_id == CoverRow.id),
                 ~exists().where(EpisodeRow.cover_id == CoverRow.id),
+                ~exists().where(AiringRow.cover_id == CoverRow.id),
             )
         )
         return cast("CursorResult[Any]", result).rowcount
@@ -315,20 +340,7 @@ class SqlEpisodes:
         await self._session.execute(
             delete(EpisodeTrackRow).where(EpisodeTrackRow.episode_id == episode_id)
         )
-        rows: list[dict[str, Any]] = []
-        for position, track in enumerate(tracks, 1):
-            values = asdict(track)
-            source, _, source_key = values.pop("key").partition(":")
-            values["artists"] = list(track.artists)
-            rows.append(
-                values
-                | {
-                    "episode_id": episode_id,
-                    "position": position,
-                    "source": source,
-                    "source_key": source_key,
-                }
-            )
+        rows = [values | {"episode_id": episode_id} for values in _track_values(tracks)]
         if rows:
             await self._session.execute(insert(EpisodeTrackRow), rows)
 
@@ -412,11 +424,12 @@ class SqlEpisodes:
         return used
 
     async def ready(self, programme_ids: Collection[UUID]) -> Mapping[UUID, Sequence[ReadyEpisode]]:
-        """Return the ready episodes of each programme by number."""
+        """Return the ready episodes of each programme by number, kept until the unit ends."""
         statement = (
             select(EpisodeRow)
             .where(EpisodeRow.programme_id.in_(programme_ids), EpisodeRow.status == "ready")
             .order_by(EpisodeRow.programme_id, EpisodeRow.number)
+            .with_for_update(read=True, key_share=True)
         )
         rows = (await self._session.scalars(statement)).all()
         tracks: dict[UUID, list[EpisodeTrack]] = {row.id: [] for row in rows}
@@ -432,6 +445,11 @@ class SqlEpisodes:
             item = ReadyEpisode(_episode(row), tuple(tracks[row.id]))
             ready.setdefault(row.programme_id, []).append(item)
         return ready
+
+    async def versions(self, episode_ids: Collection[UUID]) -> Mapping[UUID, int]:
+        """Return the current version of every episode that exists among the IDs."""
+        statement = select(EpisodeRow.id, EpisodeRow.version).where(EpisodeRow.id.in_(episode_ids))
+        return {row[0]: row[1] for row in await self._session.execute(statement)}
 
 
 def _channel(row: ChannelRow) -> Channel:
@@ -470,7 +488,8 @@ class SqlChannels:
         if archived is not None:
             column = ChannelRow.archived_at
             statement = statement.where(column.is_not(None) if archived else column.is_(None))
-        return [_channel(row) for row in await self._session.scalars(statement)]
+        fresh = statement.execution_options(populate_existing=True)
+        return [_channel(row) for row in await self._session.scalars(fresh)]
 
     async def add(self, data: ChannelData, slug: str) -> Channel:
         """Stage a new channel with the next ID."""
@@ -491,7 +510,7 @@ class SqlChannels:
         return set(await self._session.scalars(statement))
 
     async def lock_all(self) -> None:
-        """Keep other units from archiving or adding channels until this one ends."""
+        """Keep other units from changing or adding channels until this one ends."""
         await self._session.execute(text("LOCK TABLE channels IN SHARE ROW EXCLUSIVE MODE"))
 
 
@@ -605,6 +624,230 @@ class SqlRules:
         await self._session.execute(delete(RuleDayRow).where(*_where(ref)))
 
 
+def _airing(row: AiringRow, tracks: Sequence[EpisodeTrack]) -> Airing:
+    return Airing(
+        id=row.id,
+        start_minute=row.start_minute,
+        end_minute=row.end_minute,
+        start_mode=cast("StartMode", row.start_mode),
+        programme_id=row.programme_id,
+        episode_id=row.episode_id,
+        programme_title=row.programme_title,
+        programme_slug=row.programme_slug,
+        color=row.color,
+        cover_id=row.cover_id,
+        episode_number=row.episode_number,
+        episode_title=row.episode_title,
+        episode_version=row.episode_version,
+        manual=row.manual,
+        tracks=tuple(tracks),
+    )
+
+
+@final
+class SqlDays:
+    """Days and their airings in Postgres; implements `DayRepository`."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def _load(self, statement: Select[DayRow]) -> list[Day]:
+        fresh = {"populate_existing": True}
+        days = (await self._session.scalars(statement.execution_options(**fresh))).all()
+        rows = (
+            await self._session.scalars(
+                select(AiringRow)
+                .where(AiringRow.day_id.in_([day.id for day in days]))
+                .order_by(AiringRow.start_minute)
+                .execution_options(**fresh)
+            )
+        ).all()
+        tracks: dict[UUID, list[EpisodeTrack]] = {row.id: [] for row in rows}
+        found = await self._session.scalars(
+            select(AiringTrackRow)
+            .where(AiringTrackRow.airing_id.in_(tracks))
+            .order_by(AiringTrackRow.airing_id, AiringTrackRow.position)
+            .execution_options(**fresh)
+        )
+        for track in found:
+            tracks[track.airing_id].append(_track(track))
+        airings: dict[UUID, list[Airing]] = {day.id: [] for day in days}
+        for row in rows:
+            airings[row.day_id].append(_airing(row, tracks[row.id]))
+        return [
+            Day(
+                id=day.id,
+                channel_id=day.channel_id,
+                on=day.on_date,
+                status=cast("DayStatus", day.status),
+                version=day.version,
+                seed=day.seed,
+                built_at=day.built_at,
+                updated_at=day.updated_at,
+                updated_by=day.updated_by,
+                sent_version=day.sent_version,
+                build_holes=tuple(Hole(**hole) for hole in day.build_holes),
+                airings=tuple(airings[day.id]),
+            )
+            for day in days
+        ]
+
+    async def get(self, channel_id: int, on: date, *, lock: bool = False) -> Day | None:
+        """Find a day with its airings, optionally locking its row."""
+        statement = select(DayRow).where(DayRow.channel_id == channel_id, DayRow.on_date == on)
+        found = await self._load(statement.with_for_update() if lock else statement)
+        return found[0] if found else None
+
+    async def on_date(self, on: date) -> Sequence[Day]:
+        """Return the days of every channel for a date."""
+        return await self._load(select(DayRow).where(DayRow.on_date == on))
+
+    async def since(self, channel_id: int, on: date) -> Sequence[Day]:
+        """Return the days of a channel from a date on."""
+        statement = select(DayRow).where(DayRow.channel_id == channel_id, DayRow.on_date >= on)
+        return await self._load(statement.order_by(DayRow.on_date))
+
+    async def save(self, day: Day, before: Day | None) -> None:
+        """Write a new day, or what changed since `before`."""
+        values: dict[str, Any] = {
+            "status": day.status,
+            "version": day.version,
+            "seed": day.seed,
+            "built_at": day.built_at,
+            "updated_at": day.updated_at,
+            "updated_by": day.updated_by,
+            "sent_version": day.sent_version,
+            "build_holes": [asdict(hole) for hole in day.build_holes],
+        }
+        if before is None:
+            keys = {"id": day.id, "channel_id": day.channel_id, "on_date": day.on}
+            await self._session.execute(insert(DayRow).values(values | keys))
+        else:
+            await self._session.execute(update(DayRow).where(DayRow.id == day.id).values(values))
+
+        old = {} if before is None else {airing.id: airing for airing in before.airings}
+        gone = old.keys() - {airing.id for airing in day.airings}
+        if gone:
+            await self._session.execute(delete(AiringRow).where(AiringRow.id.in_(gone)))
+        for airing in day.airings:
+            if airing != old.get(airing.id):
+                await self._save_airing(day.id, airing, old.get(airing.id))
+
+    async def _save_airing(self, day_id: UUID, airing: Airing, before: Airing | None) -> None:
+        values = {
+            field.name: getattr(airing, field.name)
+            for field in fields(airing)
+            if field.name != "tracks"
+        }
+        if before is None:
+            await self._session.execute(insert(AiringRow).values(values | {"day_id": day_id}))
+        else:
+            statement = update(AiringRow).where(AiringRow.id == airing.id)
+            await self._session.execute(statement.values(values))
+            if airing.tracks == before.tracks:
+                return
+            await self._session.execute(
+                delete(AiringTrackRow).where(AiringTrackRow.airing_id == airing.id)
+            )
+        rows = [values | {"airing_id": airing.id} for values in _track_values(airing.tracks)]
+        if rows:
+            await self._session.execute(insert(AiringTrackRow), rows)
+
+    async def summaries(self, since: date, until: date) -> Sequence[DaySummary]:
+        """Return the state of every day between two dates, both included."""
+        statement = (
+            select(
+                DayRow.channel_id,
+                DayRow.on_date,
+                DayRow.status,
+                DayRow.version,
+                DayRow.sent_version,
+            )
+            .where(DayRow.on_date.between(since, until))
+            .order_by(DayRow.on_date, DayRow.channel_id)
+        )
+        return [
+            DaySummary(channel_id, on, cast("DayStatus", status), version, sent_version)
+            for channel_id, on, status, version, sent_version in await self._session.execute(
+                statement
+            )
+        ]
+
+    async def scheduled(
+        self,
+        channel_id: int,
+        programme_ids: Collection[UUID],
+        excluding: date,
+    ) -> Sequence[Scheduled]:
+        """Return the airings of the programmes on the channel's other dates."""
+        statement = (
+            select(
+                AiringRow.programme_id,
+                AiringRow.episode_id,
+                AiringRow.episode_number,
+                DayRow.on_date,
+                AiringRow.start_minute,
+            )
+            .join(DayRow, DayRow.id == AiringRow.day_id)
+            .where(
+                DayRow.channel_id == channel_id,
+                DayRow.on_date != excluding,
+                AiringRow.programme_id.in_(programme_ids),
+            )
+        )
+        return [Scheduled(*row) for row in await self._session.execute(statement)]
+
+
+@final
+class SqlOutbox:
+    """Messages to publish in Postgres; implements `OutboxRepository`."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def add(self, message: Message) -> None:
+        """Stage a message."""
+        await self._session.execute(
+            insert(OutboxRow).values(
+                exchange=message.exchange,
+                routing_key=message.routing_key,
+                payload=message.payload,
+            )
+        )
+
+    async def pending(self, limit: int) -> Sequence[PendingMessage]:
+        """Lock and return the oldest unpublished messages that no other unit holds."""
+        statement = (
+            select(OutboxRow)
+            .where(OutboxRow.published_at.is_(None))
+            .order_by(OutboxRow.id)
+            .limit(limit)
+            .with_for_update(skip_locked=True)
+            .execution_options(populate_existing=True)
+        )
+        return [
+            PendingMessage(
+                id=row.id,
+                message=Message(row.routing_key, row.payload, row.exchange),
+                created_at=row.created_at,
+                attempts=row.attempts,
+            )
+            for row in await self._session.scalars(statement)
+        ]
+
+    async def mark_published(self, message_id: int, at: datetime) -> None:
+        """Record that the broker confirmed a message."""
+        await self._attempted(message_id, published_at=at, last_error=None)
+
+    async def mark_failed(self, message_id: int, error: str) -> None:
+        """Record a failed attempt; the message stays pending."""
+        await self._attempted(message_id, last_error=error)
+
+    async def _attempted(self, message_id: int, **values: object) -> None:
+        statement = update(OutboxRow).where(OutboxRow.id == message_id)
+        await self._session.execute(statement.values(attempts=OutboxRow.attempts + 1, **values))
+
+
 @final
 class SqlStore:
     """One transaction over every repository; implements the units of the use cases."""
@@ -663,3 +906,13 @@ class SqlStore:
     def rules(self) -> SqlRules:
         """Return the rules of this unit."""
         return SqlRules(self._unit.session)
+
+    @property
+    def days(self) -> SqlDays:
+        """Return the days of this unit."""
+        return SqlDays(self._unit.session)
+
+    @property
+    def outbox(self) -> SqlOutbox:
+        """Return the outbox of this unit."""
+        return SqlOutbox(self._unit.session)

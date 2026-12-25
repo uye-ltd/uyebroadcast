@@ -1,4 +1,9 @@
+from collections.abc import Callable
+from datetime import datetime
 from typing import Final, Literal
+
+# Tells the current time in UTC.
+type Clock = Callable[[], datetime]
 
 type Fit = Literal["ok", "short_with_noise", "too_short"]
 
@@ -17,6 +22,11 @@ def fit_of(total_ms: int, slot: int) -> Fit:
     if total_ms >= slot:
         return "ok"
     return "short_with_noise" if total_ms >= slot - NOISE_LIMIT_MS else "too_short"
+
+
+def effective_ms(total_ms: int, track_count: int, crossfade_seconds: int) -> int:
+    """Return how long tracks last on air, where each one overlaps the next by the crossfade."""
+    return max(total_ms - max(track_count - 1, 0) * crossfade_seconds * 1000, 0)
 
 
 def can_be_ready(track_count: int, without_duration: int, total_ms: int, slot: int) -> bool:

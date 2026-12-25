@@ -1,7 +1,8 @@
 # Programmes, episodes, channels and rules
 
 A programme holds episodes; an episode is an ordered tracklist. A channel's rules say which
-programmes may air when. All endpoints are under `/api/v1` and need the `editor` role.
+programmes may air when; [days](days.md) are built from them. All endpoints are under `/api/v1` and
+need the `editor` role.
 
 ## Endpoints
 
@@ -45,10 +46,17 @@ be `ready` with at least one track, every duration known and `fit` other than `t
 that breaks this is kept and returns the episode to `draft`: the tracklist response has
 `demoted: true`, and a programme's new duration lists `demoted_episodes`.
 
+An episode has no channel, so its `fit` leaves out the crossfade. On a channel with
+`crossfade_seconds` every transition inside an airing shortens it by that much: `effective_ms =
+total_ms - (tracks - 1) * crossfade_seconds * 1000`. Airings show both lengths, and their `fit`
+uses the effective one. See [days](days.md#ready-and-sent).
+
 ## Channels
 
 IDs are part of the [message contracts](../../docs/contracts/README.md): channels are archived,
-never deleted. The migration seeds 1 `traumprinz` and 2 `yurets` from uyeradio. The message's
+never deleted. Every change of a channel puts the list of the active channels into the outbox; its
+version is the sum of the versions of all channels. The migration seeds 1 `traumprinz` and 2
+`yurets` from uyeradio. The message's
 `crossfade` is `crossfade_seconds > 0`; uyeradio itself fixes the length of its fade.
 
 ## Rules
@@ -61,10 +69,3 @@ it (409 `programme_duration_locked`).
 
 `gaps` and `warnings` (`programme_archived`, `no_ready_episodes`) do not block saving. Changing
 rules never changes days that are already built: a day keeps its own copy.
-
-## For the day builder
-
-- `app.services.windows`: `DayRules`, `Window`, `Option`, `gaps`.
-- `app.services.rules.effective_rules(rules, channel_id, date)`: the windows of a date.
-- `SqlEpisodes.ready(programme_ids)`: ready episodes with their tracks, by number.
-- `SqlProgrammes.by_ids(ids)`: the programmes of the windows.

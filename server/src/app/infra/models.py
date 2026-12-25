@@ -1,8 +1,9 @@
 from datetime import date, datetime
-from typing import Final
+from typing import Any, Final
 from uuid import UUID
 
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
     Computed,
     Date,
@@ -19,7 +20,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, ExcludeConstraint
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, ExcludeConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 NAMING_CONVENTION: Final[dict[str, str]] = {
@@ -114,23 +115,9 @@ class EpisodeRow(Base):
     )
 
 
-class EpisodeTrackRow(Base):
-    """A position of an episode with the copy of its catalogue track."""
+class TrackCopy:
+    """The columns of a position of a tracklist with the copy of its catalogue track."""
 
-    __tablename__ = "episode_tracks"
-    __table_args__ = (
-        CheckConstraint("position >= 1", name="position"),
-        CheckConstraint("source IN ('spotify', 'bandcamp')", name="source"),
-        CheckConstraint("source_key <> ''", name="source_key"),
-        CheckConstraint("title <> ''", name="title"),
-        CheckConstraint("duration_ms > 0", name="duration"),
-        Index("ix_episode_tracks_source_key", "source", "source_key"),
-    )
-
-    episode_id: Mapped[UUID] = mapped_column(
-        ForeignKey("episodes.id", ondelete="CASCADE"),
-        primary_key=True,
-    )
     position: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
     source: Mapped[str] = mapped_column(String(8))
     source_key: Mapped[str] = mapped_column(Text)
@@ -142,6 +129,32 @@ class EpisodeTrackRow(Base):
     year: Mapped[int | None]
     label: Mapped[str | None] = mapped_column(Text)
     cover_url: Mapped[str | None] = mapped_column(Text)
+
+
+def track_checks() -> tuple[CheckConstraint, ...]:
+    """Return the constraints of `TrackCopy` for one table."""
+    return (
+        CheckConstraint("position >= 1", name="position"),
+        CheckConstraint("source IN ('spotify', 'bandcamp')", name="source"),
+        CheckConstraint("source_key <> ''", name="source_key"),
+        CheckConstraint("title <> ''", name="title"),
+        CheckConstraint("duration_ms > 0", name="duration"),
+    )
+
+
+class EpisodeTrackRow(TrackCopy, Base):
+    """A track of an episode."""
+
+    __tablename__ = "episode_tracks"
+    __table_args__ = (
+        *track_checks(),
+        Index("ix_episode_tracks_source_key", "source", "source_key"),
+    )
+
+    episode_id: Mapped[UUID] = mapped_column(
+        ForeignKey("episodes.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
 
 
 class ChannelRow(Base):
@@ -245,3 +258,111 @@ class WindowOptionRow(Base):
     weight: Mapped[int]
     pick: Mapped[str] = mapped_column(String(8))
     rest_days: Mapped[int]
+
+
+class DayRow(Base):
+    """The schedule of a channel for one UTC date."""
+
+    __tablename__ = "days"
+    __table_args__ = (
+        UniqueConstraint("channel_id", "on_date", name="uq_days_channel_id_on_date"),
+        CheckConstraint("status IN ('incomplete', 'ready')", name="status"),
+        CheckConstraint("version >= 1", name="version"),
+        # A ready day is always sent, in the transaction that makes it ready.
+        CheckConstraint(
+            "coalesce(sent_version, 0) <= version"
+            " AND (status = 'ready') = (coalesce(sent_version, 0) = version)",
+            name="sent_version",
+        ),
+        Index("ix_days_on_date", "on_date"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    channel_id: Mapped[int] = mapped_column(ForeignKey("channels.id", ondelete="RESTRICT"))
+    on_date: Mapped[date] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(10))
+    version: Mapped[int]
+    seed: Mapped[int] = mapped_column(BigInteger)
+    built_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_by: Mapped[str] = mapped_column(Text)
+    sent_version: Mapped[int | None]
+
+    # What the builder could not fill, with the reasons.
+    build_holes: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+
+
+class AiringRow(Base):
+    """A copy of an episode at a time of a day; it outlives the episode and the programme."""
+
+    __tablename__ = "airings"
+    __table_args__ = (
+        CheckConstraint("start_minute >= 0 AND end_minute <= 1440", name="bounds"),
+        CheckConstraint("end_minute > start_minute", name="order"),
+        CheckConstraint("start_mode IN ('soft', 'hard')", name="start_mode"),
+        # Deferred: a swap moves one airing after the other.
+        ExcludeConstraint(
+            ("day_id", "="),
+            (text("int4range(start_minute, end_minute)"), "&&"),
+            using="gist",
+            name="ex_airings_overlap",
+            deferrable=True,
+            initially="DEFERRED",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    day_id: Mapped[UUID] = mapped_column(ForeignKey("days.id", ondelete="CASCADE"))
+    start_minute: Mapped[int]
+    end_minute: Mapped[int]
+    start_mode: Mapped[str] = mapped_column(String(4))
+    programme_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("programmes.id", ondelete="SET NULL"),
+        index=True,
+    )
+    episode_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("episodes.id", ondelete="SET NULL"),
+        index=True,
+    )
+    programme_title: Mapped[str] = mapped_column(String(200))
+    programme_slug: Mapped[str] = mapped_column(String(64))
+    color: Mapped[str] = mapped_column(String(7))
+    cover_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("covers.id", ondelete="RESTRICT"),
+        index=True,
+    )
+    episode_number: Mapped[int]
+    episode_title: Mapped[str | None] = mapped_column(String(200))
+    episode_version: Mapped[int]
+    manual: Mapped[bool]
+
+
+class AiringTrackRow(TrackCopy, Base):
+    """A track of an airing."""
+
+    __tablename__ = "airing_tracks"
+    __table_args__ = track_checks()
+
+    airing_id: Mapped[UUID] = mapped_column(
+        ForeignKey("airings.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+
+
+class OutboxRow(Base):
+    """A message to publish; written in the transaction of the change it reports."""
+
+    __tablename__ = "outbox"
+    __table_args__ = (
+        CheckConstraint("attempts >= 0", name="attempts"),
+        Index("ix_outbox_pending", "id", postgresql_where=text("published_at IS NULL")),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    exchange: Mapped[str] = mapped_column(Text)
+    routing_key: Mapped[str] = mapped_column(Text)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(server_default=text("0"))
+    last_error: Mapped[str | None] = mapped_column(Text)

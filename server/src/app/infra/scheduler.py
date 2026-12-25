@@ -7,7 +7,8 @@ from typing import final
 
 import structlog
 
-type Clock = Callable[[], datetime]
+from app.services.timing import Clock
+
 type Sleep = Callable[[float], Awaitable[None]]
 
 logger = structlog.get_logger()

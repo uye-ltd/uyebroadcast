@@ -21,7 +21,9 @@ from app.container import AppContainer, open_container, refresh_metrics
 from app.core.logging import configure_logging
 from app.core.middleware import BodyLimitMiddleware, HostMiddleware, RequestMiddleware
 from app.core.telemetry import configure_tracing
+from app.infra.scheduler import utc_now
 from app.services.covers import MAX_UPLOAD_BYTES
+from app.services.timing import Clock
 
 DISTRIBUTION: Final[str] = "uyecast"
 
@@ -42,7 +44,7 @@ def operation_id(route: APIRoute) -> str:
     return f"{route.tags[0]}-{route.name}" if route.tags else route.name
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, clock: Clock = utc_now) -> FastAPI:
     """Build an application with isolated settings and lifecycle."""
     config = settings if settings is not None else load_settings()
     docs = config.resolved_docs_enabled
@@ -54,7 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             async with AsyncExitStack() as cleanup:
                 if tracer_provider is not None:
                     cleanup.callback(tracer_provider.shutdown)
-                container = await cleanup.enter_async_context(open_container(config))
+                container = await cleanup.enter_async_context(open_container(config, clock))
                 structlog.get_logger().info("application_started", environment=config.environment)
                 yield {"container": container}
         finally:

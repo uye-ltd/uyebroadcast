@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import ClassVar, Literal, Protocol, final
 
 from app.services.errors import ConflictError, NotFoundError, StaleVersionError
+from app.services.outbox import SCHEMA_VERSION, Message, OutboxRepository
 from app.services.slugs import slugify, unique_slug
 from app.services.unit_of_work import UnitOfWork
 
@@ -101,7 +102,7 @@ class ChannelRepository(Protocol):
         ...
 
     async def lock_all(self) -> None:
-        """Keep other units from archiving or adding channels until this one ends."""
+        """Keep other units from changing or adding channels until this one ends."""
         ...
 
 
@@ -112,6 +113,41 @@ class ChannelUnit(UnitOfWork, Protocol):
     def channels(self) -> ChannelRepository:
         """Return the channels of this unit."""
         ...
+
+    @property
+    def outbox(self) -> OutboxRepository:
+        """Return the outbox of this unit."""
+        ...
+
+
+def channels_message(channels: Sequence[Channel]) -> Message:
+    """Build the snapshot of the active channels from the list of all channels.
+
+    Channels are never deleted and every change raises a version, so the sum of versions grows
+    with every change.
+    """
+    return Message(
+        routing_key="channels",
+        payload={
+            "schema": SCHEMA_VERSION,
+            "version": sum(channel.version for channel in channels),
+            "channels": [
+                {
+                    "id": channel.id,
+                    "slug": channel.slug,
+                    "color": channel.color,
+                    "crossfade": channel.crossfade,
+                    "tags": list(channel.tags),
+                }
+                for channel in channels
+                if channel.archived_at is None
+            ],
+        },
+    )
+
+
+async def _send_list(unit: ChannelUnit) -> None:
+    await unit.outbox.add(channels_message(await unit.channels.list(archived=None)))
 
 
 async def require_channel(
@@ -152,8 +188,10 @@ async def get_channel(unit: ChannelUnit, channel_id: int) -> Channel:
 async def create_channel(unit: ChannelUnit, data: ChannelData) -> Channel:
     """Create a channel."""
     async with unit:
+        await unit.channels.lock_all()
         slug = await _free_slug(unit.channels, data.slug, data.title)
         channel = await unit.channels.add(data, slug)
+        await _send_list(unit)
         await unit.commit()
     return channel
 
@@ -166,6 +204,7 @@ async def update_channel(
 ) -> Channel:
     """Replace the fields of a channel."""
     async with unit:
+        await unit.channels.lock_all()
         current = await require_channel(unit.channels, channel_id, lock=True)
         if current.version != version:
             raise StaleVersionError
@@ -183,6 +222,7 @@ async def update_channel(
             version=version + 1,
         )
         await unit.channels.update(channel)
+        await _send_list(unit)
         await unit.commit()
     return channel
 
@@ -201,5 +241,6 @@ async def set_channel_archived(
                 raise LastChannelError
             channel = replace(channel, archived_at=at, version=channel.version + 1)
             await unit.channels.update(channel)
+            await _send_list(unit)
         await unit.commit()
     return channel

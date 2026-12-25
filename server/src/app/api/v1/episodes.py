@@ -7,7 +7,7 @@ from app.api.dependencies.catalogue import (
     TrackAudioDependency,
     TracklistSources,
 )
-from app.api.dependencies.identity import Editor
+from app.api.dependencies.identity import Editor, author
 from app.api.dependencies.store import Store
 from app.api.errors import problem_responses
 from app.api.v1.schemas import (
@@ -39,13 +39,8 @@ from app.services.episodes import (
     track_usage,
     update_episode,
 )
-from app.services.identity import Identity
 
 router = APIRouter(prefix="/episodes", tags=["episodes"])
-
-
-def _author(editor: Identity) -> str:
-    return editor.username or editor.subject
 
 
 async def _out(audio: TrackAudio, detail: EpisodeDetail) -> EpisodeOut:
@@ -84,7 +79,7 @@ async def create(
     audio: TrackAudioDependency,
 ) -> EpisodeOut:
     """Create an empty draft episode; without a number it takes the next one."""
-    return await _out(audio, await create_episode(store, body.data(), _author(editor)))
+    return await _out(audio, await create_episode(store, body.data(), author(editor)))
 
 
 @router.get("/{episode_id}", name="get", responses=problem_responses(404))
@@ -107,7 +102,7 @@ async def update(
     audio: TrackAudioDependency,
 ) -> EpisodeOut:
     """Change the fields and status of an episode."""
-    edit = Edit(episode_id, body.version, _author(editor))
+    edit = Edit(episode_id, body.version, author(editor))
     detail = await update_episode(store, edit, body.data())
     return await _out(audio, detail)
 
@@ -137,7 +132,7 @@ async def tracks(
     sources: TracklistSources,
 ) -> EpisodeChangeOut:
     """Replace the whole ordered tracklist."""
-    edit = Edit(episode_id, body.version, _author(editor))
+    edit = Edit(episode_id, body.version, author(editor))
     change = await replace_tracks(store, sources.catalogue, edit, body.keys)
     return await _change_out(sources.audio, change)
 
@@ -151,7 +146,7 @@ async def release(
     sources: TracklistSources,
 ) -> EpisodeChangeOut:
     """Append the tracks of a release."""
-    edit = Edit(episode_id, body.version, _author(editor))
+    edit = Edit(episode_id, body.version, author(editor))
     change = await add_release(store, sources.catalogue, edit, body.source, body.release_key)
     return await _change_out(sources.audio, change)
 

@@ -7,6 +7,6 @@
 - `src/app/api/dev_auth.py` is the demo login; it stays out of the OpenAPI schema.
 - Private routes declare `Editor` (`api/dependencies/identity.py`): a uye-gate token or the demo cookie with the `editor` role; 401 without a login, 403 without the role.
 - Raise service errors instead of catching them; `src/app/api/errors.py` renders them as RFC 9457 problem details through the `ERROR_STATUS` table (one line per error kind). Document extra statuses with `problem_responses(404)`.
-- `src/app/api/dependencies/` wires adapters: `get_container`, `get_config`, `get_database`.
+- `src/app/api/dependencies/` wires adapters: `get_container`, `get_config`, `get_database`, `get_clock`. Read the time from the clock, which tests set through `create_app(settings, clock)`.
 - Routers import services and wire schemas, never infrastructure modules directly (the dependency layer does).
 - Test status codes, response schemas, problem details, and behavior when a backend is unavailable. See the [test guide](../../tests.md).

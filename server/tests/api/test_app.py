@@ -171,6 +171,20 @@ def test_docs_follow_environment(client: TestClient, settings: Settings) -> None
         "channels-create_date",
         "channels-replace_date",
         "channels-delete_date",
+        "days-calendar",
+        "days-send",
+        "days-get_date",
+        "days-get",
+        "days-build",
+        "days-rebuild",
+        "days-insert_airing",
+        "days-get_airing",
+        "days-change_slot",
+        "days-delete_airing",
+        "days-swap_airings",
+        "days-replace_episode",
+        "days-replace_tracks",
+        "days-refresh_airing",
     }
 
     hidden = settings.model_copy(update={"environment": "production"})

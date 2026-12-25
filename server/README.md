@@ -15,7 +15,8 @@ uv run poe check
 ```
 
 The track catalogue and demo audio are optional: [docs/catalogue.md](docs/catalogue.md). Programmes,
-episodes, channels and rules: [docs/schedule.md](docs/schedule.md).
+episodes, channels and rules: [docs/schedule.md](docs/schedule.md). Days on air:
+[docs/days.md](docs/days.md).
 
 Startup applies pending migrations. `/live`, `/ready` and `/metrics` need no login; `/api/v1` is
 open to editors only.

@@ -9,6 +9,9 @@ from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 from app.services.catalogue import Facet, FacetKind, Release, Source, TrackSnapshot
 from app.services.channels import Channel, ChannelColor, ChannelData
 from app.services.covers import Cover
+from app.services.day_edits import NewAiring, Slot
+from app.services.day_views import ChannelDay, DateView, DayState, DayWarningCode
+from app.services.days import Airing, DayStatus, DaySummary, HoleReason
 from app.services.episodes import (
     EpisodeData,
     EpisodeDetail,
@@ -21,7 +24,7 @@ from app.services.programmes import ProgrammeData, ProgrammeView, StartMode
 from app.services.rules import ChannelRules, DayView, WarningCode
 from app.services.slugs import MAX_SLUG_LENGTH, SLUG_PATTERN
 from app.services.timing import Fit
-from app.services.windows import Option, Pick, Window
+from app.services.windows import DAY_MINUTES, Option, Pick, Window
 
 # Postgres text cannot hold NUL.
 NO_NUL: Final[str] = r"^[^\x00]*$"
@@ -644,3 +647,273 @@ class ChannelRulesOut(BaseModel):
             weekdays=[DayRulesOut.of(day) for day in rules.weekdays],
             dates=[DayRulesOut.of(day) for day in rules.dates],
         )
+
+
+class RebuildIn(BaseModel):
+    """How to draw a day again."""
+
+    version: Version
+    keep_manual: bool = True
+
+
+class AiringIn(BaseModel):
+    """An episode to put into a day; without an end it lasts as long as its programme.
+
+    `replaces` lists the airings that may be removed to make room.
+    """
+
+    version: Version
+    episode_id: UUID
+    start_minute: Minute
+    end_minute: Minute | None = None
+    replaces: list[UUID] = Field(default_factory=list, max_length=DAY_MINUTES)
+
+    def data(self) -> NewAiring:
+        """Return the fields for the use case."""
+        return NewAiring(
+            episode_id=self.episode_id,
+            start_minute=self.start_minute,
+            end_minute=self.end_minute,
+            replaces=frozenset(self.replaces),
+        )
+
+
+class SlotIn(BaseModel):
+    """The time and the start mode of an airing."""
+
+    version: Version
+    start_minute: Minute
+    end_minute: Minute
+    start_mode: StartMode
+
+    def data(self) -> Slot:
+        """Return the fields for the use case."""
+        return Slot(self.start_minute, self.end_minute, self.start_mode)
+
+
+class SwapIn(BaseModel):
+    """The airing to exchange places with."""
+
+    version: Version
+    with_airing_id: UUID
+
+
+class AiringEpisodeIn(BaseModel):
+    """The episode to air instead."""
+
+    version: Version
+    episode_id: UUID
+
+
+class DayVersionIn(BaseModel):
+    """The version of the day that was read."""
+
+    version: Version
+
+
+class AiringOut(BaseModel):
+    """An airing; the titles, the colour and the cover are copies made when it was scheduled.
+
+    `programme_id` and `episode_id` are null once the original is deleted. `outdated` tells that
+    the episode changed after it was copied. `effective_ms` is `total_ms` less the crossfades
+    of the channel between the tracks; `fit` compares it with the slot.
+    """
+
+    id: UUID
+    start_minute: int
+    end_minute: int
+    start_mode: StartMode
+    programme_id: UUID | None
+    programme_title: str
+    programme_slug: str
+    color: str
+    cover_id: UUID | None
+    episode_id: UUID | None
+    episode_number: int
+    episode_title: str | None
+    manual: bool
+    locked: bool
+    outdated: bool
+    track_count: int
+    slot_ms: int
+    total_ms: int
+    effective_ms: int
+    fit: Fit
+
+    @staticmethod
+    def values(view: DayState, airing: Airing) -> dict[str, object]:
+        """Return the fields of an airing of a day."""
+        return {
+            "id": airing.id,
+            "start_minute": airing.start_minute,
+            "end_minute": airing.end_minute,
+            "start_mode": airing.start_mode,
+            "programme_id": airing.programme_id,
+            "programme_title": airing.programme_title,
+            "programme_slug": airing.programme_slug,
+            "color": airing.color,
+            "cover_id": airing.cover_id,
+            "episode_id": airing.episode_id,
+            "episode_number": airing.episode_number,
+            "episode_title": airing.episode_title,
+            "manual": airing.manual,
+            "locked": view.locked(airing),
+            "outdated": view.outdated(airing),
+            "track_count": len(airing.tracks),
+            "slot_ms": airing.slot_ms,
+            "total_ms": airing.total_ms,
+            "effective_ms": view.effective_ms(airing),
+            "fit": view.fit(airing),
+        }
+
+
+class AiringDetailOut(AiringOut):
+    """An airing with its tracks and the version of its day."""
+
+    day_version: int
+    tracks: list[EpisodeTrackOut]
+    without_duration_positions: list[int]
+    repeats: list[RepeatOut]
+
+    @classmethod
+    def of(cls, view: DayState, airing: Airing, playable: Container[str]) -> Self:
+        """Build the response of an airing; `playable` holds the keys with audio."""
+        return cls.model_validate(
+            cls.values(view, airing)
+            | {
+                "day_version": view.day.version,
+                "tracks": [
+                    asdict(track) | {"position": position, "playable": track.key in playable}
+                    for position, track in enumerate(airing.tracks, 1)
+                ],
+                "without_duration_positions": list(airing.without_duration),
+                "repeats": [asdict(repeat) for repeat in airing.repeats],
+            }
+        )
+
+
+class HoleOut(BaseModel):
+    """Minutes without an airing; a blocking hole keeps the day off the air."""
+
+    start_minute: int
+    end_minute: int
+    reason: HoleReason
+    blocking: bool
+
+
+class DayWarningOut(BaseModel):
+    """What is wrong with the tracks of an airing; a blocking warning keeps the day off the air."""
+
+    code: DayWarningCode
+    airing_id: UUID
+    start_minute: int
+    blocking: bool
+
+
+class DayOut(BaseModel):
+    """A day of a channel, in minutes from midnight UTC.
+
+    Only a `ready` day is sent; while `sent_version` is lower than `version`, the radio keeps
+    playing the sent one, or its rotation without any. Airings before `editable_from` are locked.
+    """
+
+    channel_id: int
+    date: date
+    status: DayStatus
+    version: int
+    sent_version: int | None
+    seed: int
+    built_at: datetime
+    updated_at: datetime
+    updated_by: str
+    editable_from: int
+    airings: list[AiringOut]
+    holes: list[HoleOut]
+    warnings: list[DayWarningOut]
+
+    @classmethod
+    def of(cls, view: DayState) -> Self:
+        """Build the response of a day."""
+        day = view.day
+        return cls.model_validate(
+            {
+                "channel_id": day.channel_id,
+                "date": day.on,
+                "status": day.status,
+                "version": day.version,
+                "sent_version": day.sent_version,
+                "seed": day.seed,
+                "built_at": day.built_at,
+                "updated_at": day.updated_at,
+                "updated_by": day.updated_by,
+                "editable_from": view.editable_from,
+                "airings": [AiringOut.values(view, airing) for airing in day.airings],
+                "holes": [asdict(hole) | {"blocking": view.blocks(hole)} for hole in day.holes],
+                "warnings": [asdict(warning) for warning in view.warnings],
+            }
+        )
+
+
+class ChannelDayOut(BaseModel):
+    """A channel and its day; null when the day was never built."""
+
+    channel: ChannelOut
+    day: DayOut | None
+
+    @classmethod
+    def of(cls, item: ChannelDay) -> Self:
+        """Build the response of a channel."""
+        return cls(
+            channel=ChannelOut.of(item.channel),
+            day=None if item.view is None else DayOut.of(item.view),
+        )
+
+
+class DateOut(BaseModel):
+    """The days of all channels for one date; `now` is the time of the server."""
+
+    date: date
+    now: datetime
+    channels: list[ChannelDayOut]
+
+    @classmethod
+    def of(cls, view: DateView) -> Self:
+        """Build the response of a date."""
+        return cls(
+            date=view.on,
+            now=view.now,
+            channels=[ChannelDayOut.of(item) for item in view.channels],
+        )
+
+
+class DaySummaryOut(BaseModel):
+    """The state of a day of a channel."""
+
+    channel_id: int
+    date: date
+    status: DayStatus
+    version: int
+    sent_version: int | None
+
+    @classmethod
+    def of(cls, summary: DaySummary) -> Self:
+        """Build the response of a day."""
+        return cls(
+            channel_id=summary.channel_id,
+            date=summary.on,
+            status=summary.status,
+            version=summary.version,
+            sent_version=summary.sent_version,
+        )
+
+
+class CalendarOut(BaseModel):
+    """The days that exist, by date and channel."""
+
+    items: list[DaySummaryOut]
+
+
+class SentOut(BaseModel):
+    """How many messages were queued for the radio."""
+
+    messages: int

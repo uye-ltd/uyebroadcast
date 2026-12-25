@@ -1,9 +1,9 @@
-from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Query
 
+from app.api.dependencies.clock import ClockDependency
 from app.api.dependencies.identity import Editor
 from app.api.dependencies.store import Store
 from app.api.errors import problem_responses
@@ -70,9 +70,14 @@ async def update(
 
 
 @router.post("/{programme_id}/archive", name="archive", responses=problem_responses(404))
-async def archive(programme_id: UUID, _: Editor, store: Store) -> ProgrammeOut:
+async def archive(
+    programme_id: UUID,
+    _: Editor,
+    store: Store,
+    clock: ClockDependency,
+) -> ProgrammeOut:
     """Archive a programme."""
-    return ProgrammeOut.of(await set_archived(store, programme_id, datetime.now(UTC)))
+    return ProgrammeOut.of(await set_archived(store, programme_id, clock()))
 
 
 @router.post("/{programme_id}/unarchive", name="unarchive", responses=problem_responses(404))
